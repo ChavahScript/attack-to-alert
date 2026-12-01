@@ -111,3 +111,10 @@ def test_t0_13_each_fault_has_its_own_message(tree: Path) -> None:
     kinds = [frozenset(m.split(":")[0].split(" ")[0] for m in found) for found in messages.values()]
     assert len(set(kinds)) == 4, messages
     assert any("T1562.008" in line for line in messages["revoked identifier"])
+
+
+def test_t0_13_files_that_python_writes_by_itself_are_no_fault(tree: Path) -> None:
+    (tree / "rules" / "__pycache__").mkdir()
+    (tree / "rules" / "__pycache__" / "x.cpython-313.pyc").write_bytes(b"\xff\xfe T1562.008")
+    status, out = run(tree)
+    assert status == 0, out

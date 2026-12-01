@@ -195,7 +195,8 @@ def _identifiers(root: Path, catalogs: Catalogs) -> Iterator[str]:
     for folder in SCANNED:
         for path in sorted((root / folder).rglob("*")):
             name = path.relative_to(root).as_posix()
-            if not path.is_file() or name.startswith(FOLDERS[0]):
+            # What Python writes beside a module it has imported is no file of this repository.
+            if not path.is_file() or name.startswith(FOLDERS[0]) or "__pycache__" in path.parts:
                 continue
             try:
                 text = path.read_text(encoding="utf-8")

@@ -40,6 +40,7 @@ def main() -> int:
     wrong += identifiers(ROOT)
     for line in wrong:
         print(line)
+    sys.stdout.flush()
     tests = [sys.executable, "-m", "pytest", "-q", "tests/rules", "tests/engine/test_load.py"]
     done = subprocess.run(tests, cwd=ROOT, check=False)
     return 1 if wrong or done.returncode else 0
