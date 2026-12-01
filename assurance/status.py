@@ -1,11 +1,7 @@
-"""Status of a control from its evidence (SPEC 12.2). Pure: no clock, no files, no network.
-
-Eight ordered rules, the first that holds is the answer. A value that is not known counts against
-the control: a kind that is not in the list never counts, a result that is not `pass` is no pass.
-"""
-
-from __future__ import annotations
-
+# Status of a control from its evidence (SPEC 12.2). Pure: no clock, no files, no network.
+#
+# Eight ordered rules, the first that holds is the answer. A value that is not known counts against
+# the control: a kind that is not in the list never counts, a result that is not `pass` is no pass.
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
@@ -47,7 +43,7 @@ class Record:
 
 
 def counts(control: Control, record: Record, now: int, env: str) -> bool:
-    """Rule 1: this control, this env, finished, and of a kind that is strong enough."""
+    # Rule 1: this control, this env, finished, and of a kind that is strong enough.
     if record.control != control.id or record.env != env or env not in ENVS or record.at > now:
         return False
     if record.kind not in KINDS or control.need not in KINDS:

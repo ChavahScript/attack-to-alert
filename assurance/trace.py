@@ -1,7 +1,4 @@
-"""From policy statement to control to test (SPEC 12.4). Pure."""
-
-from __future__ import annotations
-
+# From policy statement to control to test (SPEC 12.4). Pure.
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 
@@ -31,12 +28,11 @@ def trace(
     tests: Collection[str],
     statuses: Mapping[str, Status],
 ) -> Trace:
-    named = {c for s in statements for c in s.controls}
     passing = {c for c in controls if statuses.get(c) == Status.PASSING}
     return Trace(
         tuple((s.id, c) for s in statements for c in s.controls if c not in controls),
         tuple(s.id for s in statements if not s.controls and not s.unenforced.strip()),
-        tuple(c for c in controls if c not in named),
+        tuple(c for c in controls if not any(c in s.controls for s in statements)),
         tuple((c, t) for c, names in controls.items() for t in names if t not in tests),
         sum(bool(passing.intersection(s.controls)) for s in statements),
         len(statements),
