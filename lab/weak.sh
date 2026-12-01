@@ -7,7 +7,8 @@ row=${1:-}
 case "$row" in '' | *[!A-Z0-9.]*) echo "usage: weak.sh C01.F1" >&2; exit 2 ;; esac
 { : </dev/tty; } 2>/dev/null || { echo "weak builds are started at a terminal" >&2; exit 75; }
 docker_reachable
-[ -z "$(git status --porcelain)" ] || { echo "the tree is not clean" >&2; exit 65; }
+# What the runs before this one wrote is no change of the tree that is built.
+[ -z "$(git status --porcelain -- . ':!results')" ] || { echo "the tree is not clean" >&2; exit 65; }
 patches=$(uv run --quiet --locked python -c '
 import sys
 import yaml

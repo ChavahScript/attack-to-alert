@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import secrets
+import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -17,7 +18,15 @@ from typing import Any
 
 from evalkit.score import LEVELS, first_hit, hit, start
 from harness.gate import refuse_unless_owner
-from harness.host import ROOT, Host, HostError, python, read_meta
+from harness.host import (
+    ROOT,
+    Host,
+    HostError,
+    database_ready,
+    patch_file,
+    python,
+    read_meta,
+)
 from scenarios.model import split_attack
 from scenarios.steps import ATTACKS, PEOPLE, TWINS
 
@@ -125,6 +134,8 @@ class Run:
         self.host, self.spec, self.meta = host, spec, meta
         self.t_start = self.t_off = 0
         self.contained: dict[str, Any] = {}
+        self.people: Any = None
+        self.trouble = ""
         self.without_code_accepted: bool | None = None
 
     def play(self) -> dict[str, Any]:
@@ -139,7 +150,7 @@ class Run:
     def _play(self) -> dict[str, Any]:
         host, spec = self.host, self.spec
         self._guard("HEALTH")
-        people = host.start(
+        self.people = host.start(
             PEOPLE, *python("harness.people", "row", "--run", spec.run, "--seed", str(spec.seed))
         )
         self.t_start = self.t_off = host.now_ms()
@@ -151,10 +162,9 @@ class Run:
                 self.t_off = host.now_ms()
             result = self._attack()
         finally:
-            host.flag(spec.run, "people.stop")
+            self._stop_people()
             if spec.drift != "none":
                 self._drift("undo")
-        people.wait(timeout=60)
         result["undo_clean"] = self._fingerprint() == before
         return result
 
@@ -176,10 +186,30 @@ class Run:
             host.wait(1)
         truth = self._truth(draft=False)
         result = self._result(truth)
+        # Before the checks: one of them pauses the API, and a guard that is asked meanwhile would
+        # log `challenge_failed`, which means stop (RULES-OF-ENGAGEMENT section 8).
+        self._stop_people()
+        if self.trouble:
+            result |= {"outcome": "failed", "error": self.trouble}
         if spec.controls and spec.kind != LOOKALIKE and CHECKS.exists():
-            patches = [ROOT / "weak" / f"{p}.patch" for p in spec.build]
+            patches = [patch_file(self.meta, p) for p in spec.build]
             result["evidence"] = host.checks(spec.run, spec.controls, patches, RESULTS / spec.run)
         return result
+
+    def _stop_people(self) -> None:
+        """Ends the benign traffic, once. Traffic that ended by itself makes the run void."""
+        people, self.people = self.people, None
+        if people is None:
+            return
+        early = people.poll() is not None
+        self.host.flag(self.spec.run, "people.stop")
+        try:
+            code = people.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            self.trouble = "the benign traffic did not stop"
+            return
+        if early or code:
+            self.trouble = f"the benign traffic ended early or met errors (exit code {code})"
 
     def _phase_now(self, name: str, container: str) -> None:
         self.host.inside(container, *self._command(name), quiet=True)
@@ -359,6 +389,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(error, file=sys.stderr)
         return 2
     refuse_unless_owner(spec.action)
+    if not database_ready():
+        print("make dev-up first: the checks of a run need its database", file=sys.stderr)
+        return 69
     host = Host()
     try:
         if spec.weak:

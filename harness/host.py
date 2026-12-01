@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "lab" / "run"
 BOX = RUN / "box" / "harness"
 COMPOSE = ("docker", "compose", "-f", "lab/compose.yaml", "-p", "a2a", "--profile", "lab")
+SHARED = ("telemetry", "alerts")
 SCRIPTS = frozenset({"weak.sh", "lab_up.sh", "lab_down.sh"})
 
 
@@ -95,24 +96,37 @@ class Host:
             return process.wait() == 0
 
     def checks(
-        self, run: str, controls: Sequence[str], patches: Sequence[Path], folder: Path
+        self,
+        run: str,
+        controls: Sequence[str],
+        patches: Sequence[Path],
+        folder: Path,
+        findings: Path | None = None,
     ) -> dict[str, Any]:
         """The controls' checks against this build (SPEC 11.1 step 7), from a copy of its own tree.
 
-        Records go to `folder` and never to `evidence/`: a row must not turn `main` red.
+        Records go to `folder` and never to `evidence/`: a row must not turn `main` red. With
+        `findings` no lab is asked: these are the rows of C09, which have no lab.
         """
-        from tools.kill_matrix import apply, environment, export
+        from tools.kill_matrix import apply, environment
 
         with tempfile.TemporaryDirectory(prefix="a2a-row-") as copy:
-            tree = Path(copy).resolve()
-            export("HEAD", tree)
+            tree = Path(copy).resolve() / "tree"
+            # A clone and not an export: the age of a finding is read from the history.
+            subprocess.run(
+                ["git", "clone", "--quiet", str(ROOT), str(tree)], check=True, capture_output=True
+            )
             for patch in patches:
                 apply(patch, tree)
             named = [x for c in controls for x in ("--control", c)]
+            more = ["--findings", str(findings)] if findings else ["--lab"]
+            env = environment(tree)
+            if findings is None:
+                share(tree)
             done = subprocess.run(
-                [sys.executable, "-m", "assurance.collect", "--row", run, "--lab",
+                [sys.executable, "-m", "assurance.collect", "--row", run, *more,
                  "--out", str(folder), *named],
-                cwd=tree, env=environment(tree), capture_output=True, text=True, check=False,
+                cwd=tree, env=env, capture_output=True, text=True, check=False,
             )  # fmt: skip
         if done.returncode:
             raise HostError(f"checks of {run}: {done.stderr[-300:]}", done.returncode)
@@ -144,10 +158,30 @@ class Host:
         time.sleep(seconds)
 
 
+def share(tree: Path, state: Path = RUN) -> None:
+    """What the lab writes, where the checks in a copy of the tree look for it."""
+    target = tree / "lab" / "run"
+    target.mkdir(parents=True, exist_ok=True)
+    for name in SHARED:
+        (target / name).symlink_to(state / name, target_is_directory=True)
+
+
+def database_ready() -> bool:
+    """The checks of a row need the database of `make dev-up` beside the lab."""
+    from migrations.apply import open_cluster
+
+    return open_cluster() is not None
+
+
 def read_meta(path: Path = ROOT / "weak" / "meta.yaml") -> dict[str, Any]:
     import yaml
 
     return dict(yaml.safe_load(path.read_text(encoding="utf-8")))
+
+
+def patch_file(meta: Mapping[str, Any], name: str) -> Path:
+    """A patch of `weak/`, or of a delivered held-out row, whose entry says where it is."""
+    return Path(meta["patches"][name].get("path", ROOT / "weak" / f"{name}.patch"))
 
 
 def python(*args: str) -> Sequence[str]:

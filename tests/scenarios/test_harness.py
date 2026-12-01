@@ -20,11 +20,21 @@ needs("harness/run.py")
 
 from harness import gate  # noqa: E402
 from harness.benign import Crowd, Task, day_schedule, play, row_schedule  # noqa: E402
-from harness.host import HostError, read_meta  # noqa: E402
+from harness.host import HostError, patch_file, read_meta, share  # noqa: E402
 from harness.lab import GAP, GuardedLab, run_folder  # noqa: E402
 from harness.people import hour_of  # noqa: E402
 from harness.probe import probes  # noqa: E402
-from harness.rows import COLUMNS, append, carry_out, plan, read_done, results_file  # noqa: E402
+from harness.rows import (  # noqa: E402
+    COLUMNS,
+    append,
+    carried_over,
+    carry_out,
+    plan,
+    plan_without_lab,
+    read_done,
+    results_file,
+    without_lab,
+)
 from harness.run import LOOKALIKE, OFF, TWIN, Run, make_spec, save  # noqa: E402
 from harness.scan import tick_gaps  # noqa: E402
 from payables.seed import PEOPLE  # noqa: E402
@@ -277,13 +287,16 @@ def test_a_gap_in_the_ticks_is_found() -> None:
 class FakeProcess:
     out: list[str] = field(default_factory=list)
     polls: int = 2
+    code: int = 0
 
     def poll(self) -> int | None:
         self.polls -= 1
         return None if self.polls > 0 else 0
 
     def wait(self, timeout: float = 0) -> int:
-        return 0
+        if self.code < 0:
+            raise subprocess.TimeoutExpired("people", timeout)
+        return self.code
 
     @property
     def stdout(self) -> list[str]:
@@ -305,6 +318,7 @@ class FakeHost:
     telemetry: list[dict[str, Any]] = field(default_factory=list)
     codes: list[str] = field(default_factory=list)
     catalog: str = "payables_app|f|f|t"
+    people: FakeProcess = field(default_factory=FakeProcess)
 
     def script(self, name: str, *args: str) -> None:
         self.done.append(" ".join([name, *args]))
@@ -340,6 +354,8 @@ class FakeHost:
         self.done.append(f"{service}& {' '.join(args)}")
         if self.fail_phase and "harness.attack" in args:
             raise HostError("docker", 1)
+        if "harness.people" in args:
+            return self.people
         if "harness.probe" in args:
             self.telemetry.append({"correlation_uid": "p2", "status_detail": "session_revoked"})
             self.telemetry.append({"correlation_uid": "p1", "status_detail": "role"})
@@ -359,7 +375,9 @@ class FakeHost:
         self.done.append(f"contain {alert_id}")
         return True
 
-    def checks(self, run: str, controls: Any, patches: Any, folder: Path) -> dict[str, Any]:
+    def checks(
+        self, run: str, controls: Any, patches: Any, folder: Path, findings: Any = None
+    ) -> dict[str, Any]:
         names = " ".join([*controls, *(p.stem for p in patches)])
         self.done.append(f"checks {names} in {folder.parent.name}")
         return {c: {"red": ["live"], "status": "FAILING", "checks": 1} for c in controls}
@@ -444,6 +462,44 @@ def test_the_checks_run_against_this_build_and_before_the_undo(
     look = FakeHost(truth())
     assert one(row, look, LOOKALIKE)["evidence"] is None
     assert not any(d.startswith("checks") for d in look.done)
+
+
+def test_the_people_stop_after_the_result_and_before_the_checks(monkeypatch: Any) -> None:
+    """A check pauses the API: people who asked the guard then would log `challenge_failed`."""
+    monkeypatch.setattr("harness.run.CHECKS", ROOT / "pyproject.toml")
+    host = FakeHost(truth())
+    one("C07.F2", host)
+    checks = next(i for i, d in enumerate(host.done) if d.startswith("checks"))
+    assert host.done.count("flag people.stop") == 1
+    assert host.done.index("flag people.stop") < checks
+
+
+@pytest.mark.parametrize("people", [FakeProcess(polls=1), FakeProcess(code=1),
+                                    FakeProcess(code=-1)])  # fmt: skip
+def test_benign_traffic_that_broke_makes_the_run_void(people: FakeProcess) -> None:
+    host = FakeHost(truth(outcome="worked", blocked_by="none"), [opened()], people=people)
+    result = one("C03.F2", host)
+    assert result["outcome"] == "failed"
+    assert "benign traffic" in result["error"]
+    assert host.done[-1] == "lab_down.sh"
+
+
+def test_the_checks_of_a_copy_see_what_the_lab_writes(tmp_path: Path) -> None:
+    state = tmp_path / "state"
+    for name in ("telemetry", "alerts"):
+        (state / name).mkdir(parents=True)
+    (state / "alerts" / "alerts.jsonl").write_text("{}\n")
+    (tmp_path / "tree").mkdir()
+    share(tmp_path / "tree", state)
+    assert (tmp_path / "tree/lab/run/alerts/alerts.jsonl").read_text() == "{}\n"
+    assert (tmp_path / "tree/lab/run/telemetry").is_dir()
+    assert not (tmp_path / "tree/lab/run/secrets").exists()
+
+
+def test_a_patch_is_where_its_entry_says(tmp_path: Path) -> None:
+    assert patch_file(META, "W01") == ROOT / "weak" / "W01.patch"
+    other = {"patches": {"C01.H": {"path": str(tmp_path / "x.patch")}}}
+    assert patch_file(other, "C01.H") == tmp_path / "x.patch"
 
 
 def test_a_weak_row_is_started_by_name_and_has_no_drift() -> None:
@@ -583,6 +639,43 @@ def test_a_run_that_is_there_is_not_made_again() -> None:
         ("C03.F1", OFF, "S02b"),
         ("C03.F2", TWIN, "S02a"),
     ]
+
+
+def test_the_rows_without_an_attack_run_their_checks_only(tmp_path: Path) -> None:
+    specs = plan_without_lab(META, list(META["rows"]), [])
+    assert [(s.row, s.kind, s.build) for s in specs] == [
+        ("C09.F4", OFF, ("EB3",)), ("C09.F4", TWIN, ()), ("C09.F5", OFF, ("EB2",)),
+    ]  # fmt: skip
+    host = FakeHost(truth())
+    result = without_lab(host, META, specs[0], tmp_path, tmp_path)  # type: ignore[arg-type]
+    assert host.done == [f"checks C09 EB3 in {tmp_path.name}"]  # nothing else was started
+    assert "outcome" not in result
+    assert set(result["evidence"]) == {"C09"}
+    done = [{"row": s.row, "kind": s.kind, "control": "C09", "error": ""} for s in specs]
+    assert plan_without_lab(META, list(META["rows"]), done) == []
+
+
+def test_going_on_to_the_full_table_keeps_seed_11_on_the_same_commit_only() -> None:
+    quick = [
+        {"run": "a", "mode": "quick", "commit": "c1", "frozen": "f1"},
+        {"run": "b", "mode": "quick", "commit": "c2", "frozen": "f1"},
+        {"run": "c", "mode": "quick", "commit": "c1", "frozen": "f2"},
+        {"run": "d", "mode": "quick", "commit": "c1", "frozen": "f1"},
+    ]
+    kept = carried_over(quick, [{"run": "d"}], "c1", "f1")
+    assert kept == [{"run": "a", "mode": "full", "commit": "c1", "frozen": "f1"}]
+
+
+def test_a_refusal_inside_the_lab_stops_the_rows() -> None:
+    specs = plan(META, ["C03.F1", "C03.F2"], True, [])
+    played: list[Any] = []
+
+    def refused(spec: Any) -> Any:
+        played.append(spec)
+        return {"outcome": "failed", "error": "attack: Refused: challenge_failed"}
+
+    assert carry_out(specs, refused, lambda _: None) == 78
+    assert len(played) == 1
 
 
 def test_rows_stop_at_the_first_refusal() -> None:

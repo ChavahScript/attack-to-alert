@@ -16,7 +16,9 @@ ENV  ?=
 ALERT ?=
 APPROVER ?= u-t1-admin
 QUICK ?=
+FINDINGS ?=
 QUICK_FLAG := $(if $(QUICK),--quick,)
+FINDINGS_FLAG := $(if $(FINDINGS),--findings $(FINDINGS),)
 
 .DEFAULT_GOAL := help
 .PHONY: help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
@@ -82,10 +84,10 @@ run:
 	$(PY) harness.run --scenario $(S) --row $(ROW) --seed $(SEED)
 
 row:
-	$(PY) harness.rows --row $(ROW) $(QUICK_FLAG)
+	$(PY) harness.rows --row $(ROW) $(QUICK_FLAG) $(FINDINGS_FLAG)
 
 rows:
-	$(PY) harness.rows --all $(QUICK_FLAG)
+	$(PY) harness.rows --all $(QUICK_FLAG) $(FINDINGS_FLAG)
 
 table:
 	$(PY) evalkit.table $(QUICK_FLAG)
