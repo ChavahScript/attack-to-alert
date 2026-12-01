@@ -7,6 +7,7 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -176,3 +177,22 @@ def test_t3_18_the_committed_matrix_has_no_empty_killer() -> None:
     killed = {x["patch"] for x in lines if x["named"] == "yes" and x["result"] == "died"}
     assert killed == {p.id for p in km.load_patches()}
     assert {x["result"] for x in lines if x["patch"] == "none"} == {"survived"}
+
+
+def test_the_passwords_of_the_development_database_are_linked_and_never_copied(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = tmp_path / "secrets"
+    real.mkdir()
+    (real / "x.password").write_text("generated")
+    monkeypatch.setattr(km, "DEV_SECRETS", real)
+    monkeypatch.delenv("A2A_ADMIN_DSN", raising=False)
+    monkeypatch.setenv("AWS_PROFILE", "x")
+    with tempfile.TemporaryDirectory(dir=tmp_path) as folder:
+        env = km.environment(Path(folder))
+        link = Path(folder) / "lab" / "run" / "dev" / "secrets"
+        assert link.is_symlink()
+        assert (link / "x.password").read_text() == "generated"
+        assert "AWS_PROFILE" not in env
+    # Deleting the copy deletes the link and not what it points to.
+    assert (real / "x.password").exists()
