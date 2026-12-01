@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import time
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -67,4 +68,59 @@ def planted(ctx: Context) -> Sequence[tuple[str, Any, str]]:
     ]
 
 
-CHECKS = [Check("C04", "behaviour", "ci", observe, judge, planted)]
+REASONS = (
+    "too_large",
+    "alg",
+    "crit",
+    "typ",
+    "unknown_key",
+    "signature",
+    "missing_claim",
+    "issuer",
+    "audience",
+    "client",
+    "expired",
+    "not_yet_valid",
+    "issued_in_future",
+    "lifetime",
+)  # fmt: skip  - SPEC 6.3 without `malformed`, which is what is left over
+PINNED = ("issuer", "audience", "clients")
+
+
+def judge_static(subject: dict[str, Any]) -> Outcome:
+    """The verifier names every reason of SPEC 6.3 and compares with every field of the policy."""
+    tree = ast.parse(subject["source"])
+    texts = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)}
+    compared = {
+        a.attr
+        for c in ast.walk(tree) if isinstance(c, ast.Compare)
+        for a in ast.walk(c) if isinstance(a, ast.Attribute)
+    }  # fmt: skip
+    called = {n.func.attr for n in ast.walk(tree)
+              if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)}  # fmt: skip
+    problems = [f"no refusal says {reason}" for reason in REASONS if reason not in texts]
+    problems += [f"policy.{name} is compared with nothing" for name in PINNED
+                 if name not in compared]  # fmt: skip
+    if "verify" not in called or "decode_complete" in called:
+        problems.append("the signature is not checked by one fixed algorithm")
+    return verdict(len(REASONS) + len(PINNED), len(REASONS) + len(PINNED), problems)
+
+
+def observe_static(ctx: Context) -> dict[str, Any]:
+    return {"source": (ctx.root / "payables" / "tokens.py").read_text(encoding="utf-8")}
+
+
+def planted_static(ctx: Context) -> Sequence[tuple[str, Any, str]]:
+    whole = observe_static(ctx)["source"]
+    without = "\n".join(x for x in whole.splitlines() if "policy.audience" not in x)
+    nothing = "def verify(token, now, keys, policy):\n    return 'accepted'\n"
+    return [
+        ("a verifier that never names the audience", {"source": without}, "fail"),
+        ("a verifier that accepts everything", {"source": nothing}, "fail"),
+    ]
+
+
+CHECKS = [
+    Check("C04", "static", "ci", observe_static, judge_static, planted_static),
+    Check("C04", "behaviour", "ci", observe, judge, planted),
+]

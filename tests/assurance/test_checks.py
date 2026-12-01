@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
+import sys
 from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
@@ -26,7 +29,7 @@ from assurance.run import (
 )
 from tests.support import needs
 
-needs("rules/R01.yml", "engine/run.py")
+needs("rules/R01.yml", "engine/run.py", "weak/EB2.patch")
 
 ROOT = Path(__file__).resolve().parents[2]
 EVERY = [c for name in gov.controls() for c in checks(name)]
@@ -215,6 +218,15 @@ def test_c05_24_keys_shipped_and_22_stored():
     assert c05.judge(few).tested == 10
 
 
+def test_c04_static():
+    check = next(c for c in EVERY if c.name == "C04 static ci")
+    assert run(check, Context(ROOT)).result == "pass"
+    source = check.observe(Context(ROOT))["source"]
+    for word in ("policy.issuer", "policy.clients", '"lifetime"'):
+        lost = "\n".join(x for x in source.splitlines() if word not in x)
+        assert c04.judge_static({"source": lost}).result == "fail", word
+
+
 # C06: T6.16 ---------------------------------------------------------------------------------------
 
 
@@ -369,7 +381,12 @@ def test_t6_08_bad_cases_with_a_database(cluster):
         assert any("GET /v1/planted answers 200" in n for n in got.notes)
 
 
-DB_CHECKS = [c for c in EVERY if c.env == "ci" and c.name not in ("C01 static ci", "C09 static ci")]
+OWN_ROWS = {
+    r["id"]: r
+    for r in gov.read(ROOT, "failure_modes.yaml")["rows"]
+    if r["set"] == "own" and all(w[0] in "WE" for w in r["off_way"]) and r["red"] != ["inventory"]
+}
+DB_CHECKS = [c for c in EVERY if c.env == "ci" and c.kind != "static"]
 
 
 @pytest.mark.db
@@ -383,6 +400,38 @@ def test_the_fixed_build_passes(check: Check, cluster):
             == got.population
             == gov.read(ROOT, "controls.yaml")["controls"][int(check.control[1:]) - 1]["population"]
         )
+
+
+@pytest.mark.db
+@pytest.mark.parametrize("ident", OWN_ROWS)
+def test_every_own_row_that_is_a_patch_turns_red(ident: str, cluster, tmp_path: Path):
+    """The row's patches in a temporary copy, in process, on a throwaway database. Nothing listens.
+
+    The kinds that can be checked without the lab must be red, for a live kind its twin in CI. What
+    the table prints comes from the row runs and not from here.
+    """
+    row = OWN_ROWS[ident]
+    kinds = {("behaviour" if k == "live" else k) for k in row["red"]}
+    script = (
+        "import json, sys\nfrom pathlib import Path\nfrom assurance.collect import checks\n"
+        "from assurance.run import Context, run\nctx = Context(Path.cwd())\n"
+        "made = {c.kind: run(c, ctx) for c in checks(sys.argv[1]) if c.env == 'ci'}\n"
+        "print(json.dumps({k: [o.result, *o.notes] for k, o in made.items()}))\n"
+    )
+    from tools.scanner_compare import tree_at
+
+    tree_at(ROOT, tmp_path, None)
+    for name in row["off_way"]:
+        patch = ROOT / "weak" / f"{name}.patch"
+        subprocess.run(["git", "apply", str(patch)], cwd=tmp_path, check=True)
+    done = subprocess.run(
+        [sys.executable, "-W", "ignore", "-c", script, row["control"]], cwd=tmp_path, check=False,
+        capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(tmp_path)},
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr[-500:]
+    got = json.loads(done.stdout)
+    for kind in kinds:
+        assert got[kind][0] in ("fail", "error"), got
 
 
 # In the lab, started by the owner -----------------------------------------------------------------

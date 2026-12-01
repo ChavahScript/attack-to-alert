@@ -132,7 +132,7 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     import subprocess
 
     def git(*args: str) -> str:
-        identity = ["-c", "user.name=x", "-c", "user.email=x@users.noreply.github.com"]
+        identity = ["-c", "user.name=x", "-c", "user.email=x@example.com"]
         command = ["git", "-C", str(tmp_path), *identity, *args]
         return subprocess.run(command, check=True, capture_output=True, text=True).stdout.strip()
 
