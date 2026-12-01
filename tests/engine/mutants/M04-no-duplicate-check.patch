@@ -1,0 +1,13 @@
+the same uid again counts again
+
+--- a/engine/store.py
++++ b/engine/store.py
+@@ -86,7 +86,7 @@
+         known = self._events.get(event.uid)
+         if known is not None:
+             same = _content(known) == _content(event)
+-            return "duplicate" if same else "conflict"
++            pass
+         if event.uid in self._refused:
+             return "duplicate"
+         if event.time > event.logged_time + FUTURE_LIMIT:

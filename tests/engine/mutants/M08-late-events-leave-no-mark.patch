@@ -1,0 +1,13 @@
+a late event does not mark its group dirty
+
+--- a/engine/store.py
++++ b/engine/store.py
+@@ -258,7 +258,7 @@
+         """Store an event, and cache it with what else its group needs. What is new in the cache."""
+         self.store.index(self.rule.id, group, item)
+         if event.time < self.watermark:
+-            self._dirty.add(group)
++            pass
+         if self.rule.kind == "single":
+             return []  # it looks at one event and needs no other
+         new = [item]

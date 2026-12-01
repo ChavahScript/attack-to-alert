@@ -1,0 +1,13 @@
+one event more than the threshold is needed
+
+--- a/engine/window.py
++++ b/engine/window.py
+@@ -54,7 +54,7 @@
+     low = bisect_left(items, time - rule.timespan, key=lambda i: i.time)
+     high = bisect_right(items, time, key=lambda i: i.time)
+     if rule.kind == "event_count":
+-        return items[low:high] if high - low >= rule.threshold else []
++        return items[low:high] if high - low > rule.threshold else []
+     window = items[low:high]
+     if rule.kind == "value_count":
+         enough = len({i.note for i in window if i.note}) >= rule.threshold

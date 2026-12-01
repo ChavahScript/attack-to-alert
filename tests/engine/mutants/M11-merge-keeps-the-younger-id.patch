@@ -1,0 +1,13 @@
+a merge keeps the younger alert
+
+--- a/engine/store.py
++++ b/engine/store.py
+@@ -160,7 +160,7 @@
+         ]
+         if not near:
+             return [self._open(group, time, time, at, late)]
+-        keep = min(near, key=lambda e: e.number)
++        keep = max(near, key=lambda e: e.number)
+         keep.first = min(time, *(e.first for e in near))
+         keep.last = max(time, *(e.last for e in near))
+         keep.closed = all(e.closed for e in near) and keep.last + self._gap < self._watermark

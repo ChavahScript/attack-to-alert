@@ -1,0 +1,13 @@
+events without a key share the empty group
+
+--- a/engine/window.py
++++ b/engine/window.py
+@@ -44,7 +44,7 @@
+         actor = lookup(event.fields, "actor_uid")
+         return (event.log_name, str(actor) if isinstance(actor, str | int) else "")
+     found = [lookup(event.fields, name) for name in names]
+-    good = all(isinstance(v, str | int) and v != "" for v in found)
++    good = (isinstance(v, str | int) and v != "" for v in found)
+     return tuple(str(v) for v in found) if good else None
+ 
+ 

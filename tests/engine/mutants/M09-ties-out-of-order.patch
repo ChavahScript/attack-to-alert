@@ -1,0 +1,13 @@
+steps with the same time are not in order
+
+--- a/engine/window.py
++++ b/engine/window.py
+@@ -52,7 +52,7 @@
+     """The events that make (group, time) a firing point; none if it is not one. An event of the
+     (last) step has that time."""
+     low = bisect_left(items, time - rule.timespan, key=lambda i: i.time)
+-    high = bisect_right(items, time, key=lambda i: i.time)
++    high = bisect_left(items, time, key=lambda i: i.time)
+     if rule.kind == "event_count":
+         return items[low:high] if high - low >= rule.threshold else []
+     window = items[low:high]

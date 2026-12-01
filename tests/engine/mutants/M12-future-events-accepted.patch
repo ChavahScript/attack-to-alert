@@ -1,0 +1,13 @@
+events from the future are taken
+
+--- a/engine/store.py
++++ b/engine/store.py
+@@ -91,7 +91,7 @@
+             return "duplicate"
+         if event.time > event.logged_time + FUTURE_LIMIT:
+             self._refused.add(event.uid)
+-            return "future"
++            pass
+         self._events[event.uid] = event
+         return "new"
+ 

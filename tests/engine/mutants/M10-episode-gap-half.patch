@@ -1,0 +1,13 @@
+firing points more than half a window apart form two episodes
+
+--- a/engine/store.py
++++ b/engine/store.py
+@@ -155,7 +155,7 @@
+         at = bisect_right(episodes, time, key=lambda e: e.first)
+         near = [
+             e
+-            for e in episodes[max(at - 1, 0) : at + 1]
++            for e in episodes[max(at - 1, 1) : at + 1]
+             if e.first - self._gap <= time <= e.last + self._gap
+         ]
+         if not near:

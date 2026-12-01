@@ -1,0 +1,13 @@
+an event exactly W before is not counted
+
+--- a/engine/window.py
++++ b/engine/window.py
+@@ -51,7 +51,7 @@
+ def because(rule: Rule, items: list[Item], time: int) -> list[Item]:
+     """The events that make (group, time) a firing point; none if it is not one. An event of the
+     (last) step has that time."""
+-    low = bisect_left(items, time - rule.timespan, key=lambda i: i.time)
++    low = bisect_right(items, time - rule.timespan, key=lambda i: i.time)
+     high = bisect_right(items, time, key=lambda i: i.time)
+     if rule.kind == "event_count":
+         return items[low:high] if high - low >= rule.threshold else []

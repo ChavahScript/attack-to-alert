@@ -1,0 +1,13 @@
+the watermark follows one source and not the smallest
+
+--- a/engine/window.py
++++ b/engine/window.py
+@@ -34,7 +34,7 @@
+ ) -> float:
+     """The slowest live source decides; without a live source nothing changes. A rule takes a new
+     watermark only if it is larger than its own (`GroupCache.settle`)."""
+-    return min((last[s] - lateness[s] for s in live), default=old)
++    return max((last[s] - lateness[s] for s in live), default=old)
+ 
+ 
+ def group_of(event: Event, names: tuple[str, ...]) -> Group | None:
