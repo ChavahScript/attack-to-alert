@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import sys
 from collections.abc import Iterable, Mapping, Sequence
@@ -314,6 +315,10 @@ def _table(head: Sequence[str], body: Iterable[Sequence[str]]) -> list[str]:
     return out + ["| " + " | ".join(str(c).replace("|", "\\|") for c in row) + " |" for row in body]
 
 
+def budget_hash(root: Path = ROOT) -> str:
+    return hashlib.sha256((root / "evalkit" / "budget.yaml").read_bytes()).hexdigest()[:12]
+
+
 def markdown(made: Sequence[Line], runs: Sequence[Mapping[str, Any]], mode: str, name: str) -> str:
     commits = sorted({str(r["commit"])[:12] for r in runs})
     frozen = sorted({str(r["frozen"])[:12] for r in runs})
@@ -321,7 +326,7 @@ def markdown(made: Sequence[Line], runs: Sequence[Mapping[str, Any]], mode: str,
         f"# {HEADING[mode]}", "",
         f"Made by `make table{' QUICK=1' if mode == 'quick' else ''}` from `{name}`: {len(runs)}"
         f" runs, commit {', '.join(commits) or 'none'}, rules and engine"
-        f" {', '.join(frozen) or 'none'}. {NOTES[mode]}", "",
+        f" {', '.join(frozen) or 'none'}, budget {budget_hash()}. {NOTES[mode]}", "",
     ]  # fmt: skip
     out += [*_table(COLUMNS, [x.cells for x in made]), ""]
     head = ("Total", "Rows that count", "Attack worked", "Alert in every run of the row",

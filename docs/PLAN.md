@@ -28,9 +28,11 @@ Rules:
 
 ## 2. Before the first lab run (owner)
 
+Step by step, with minutes: [LAB-RUNBOOK.md](LAB-RUNBOOK.md).
+
 - [ ] Docker Engine 28 or newer, 4 GB memory and 20 GB disk for Docker, at least 10 GB free
 - [ ] RULES-OF-ENGAGEMENT read; `roe/scope.yaml` typed, signed and in its window
-- [ ] `.claude/settings.json` read (T0.14)
+- [ ] `gov/agents/settings.json` read and copied to `.claude/settings.json` (T0.14)
 - [ ] Wi-Fi off, no cable
 
 ## 3. Milestones
@@ -39,11 +41,13 @@ Rules:
 
 Work: M0.1 scope signed (owner); M0.2 scaffold, pins, CI; M0.3 `roe/guard.py`; M0.4 `lab/interlock.py`; M0.5 `make verify-sources`; M0.6 log.
 
+A ticked box means: the command ran on this machine on Dec 1, 2026 and the line is in LOG.md. Nothing has run in CI yet, and a box that also asks for CI stays open. The owner declares a milestone done.
+
 Done when:
 
-- [ ] T0.01 to T0.10 and T0.13 to T0.15 pass.
+- [x] T0.01 to T0.10 and T0.13 to T0.15 pass (T0.14 on the file the owner is to put in place).
 - [ ] `roe/scope.yaml` exists on this machine, typed and dated by the owner; RULES-OF-ENGAGEMENT section 1 and LOG.md say so. (Needed before the first lab run, not for building.)
-- [ ] CI is green; every action is pinned to 40 hex characters.
+- [ ] CI is green (not pushed yet); every action is pinned to 40 hex characters (T5.03 passes).
 
 ### M1. Target
 
@@ -51,8 +55,8 @@ Work: M1.1 schema, roles, row security, catalog test on PostgreSQL 18; M1.2 14 r
 
 Done when:
 
-- [ ] T1.01 to T1.24 pass. The halves of T1.09, T1.16 and T1.18 that need an allowed request carry the marker `needs_authz` and are due in M2, like T1.25.
-- [ ] The row-security table of SPEC 5.4 was reproduced on PostgreSQL 18 and the CHECK removed.
+- [x] T1.01 to T1.24 pass. The halves of T1.09, T1.16 and T1.18 that need an allowed request carry the marker `needs_authz` and are due in M2, like T1.25.
+- [x] The row-security table of SPEC 5.4 was reproduced on PostgreSQL 18 and the CHECK removed.
 - [ ] Started by the owner: T0.11, T0.12, T0.16; checks 1, 2 and 4 of SPEC 4.6 gave "no" and are in LOG.md (check 3 is optional).
 
 ### M2. Authorization and threat model
@@ -61,9 +65,9 @@ Work: M2.1 allow table and refusals; M2.2 `payables/authz.py`; M2.3 second allow
 
 Done when:
 
-- [ ] T2.01 to T2.18 pass, and the `needs_authz` halves of M1; T1.25 ran once and its findings are fixed or listed; 110,592 cases, 0 mismatches, 480 allowed.
-- [ ] Every generated mutant is dead or named in `results/mutants.md`.
-- [ ] Every threat row names a test that exists.
+- [x] T2.01 to T2.18 pass, and the `needs_authz` halves of M1; T1.25 ran once and its findings are fixed or listed; 110,592 cases, 0 mismatches, 480 allowed.
+- [x] Every generated mutant is dead or named in `results/mutants.md`.
+- [x] Every threat row names a test that exists.
 
 ### M3. Weaknesses, attacks, oracles: stop line 1
 
@@ -71,7 +75,7 @@ Work: M3.1 patches W01 to W13; M3.2 killers T3.01 to T3.15, W14, W15, DR1 and DR
 
 Done when:
 
-- [ ] T3.01 to T3.18 and T3.21 to T3.24 pass; `results/kill-matrix.csv` has no empty killer.
+- [x] T3.01 to T3.18 and T3.21 to T3.24 pass; `results/kill-matrix.csv` has no empty killer.
 - [ ] Started by the owner: T3.19, T3.20; each of the six attacks worked on its weak build, was blocked on `main` by the layer named in SCENARIOS, and its twin was clean.
 - [ ] 8 rows and PAIR1 have an Attack cell made by a command (a quick table is enough, labelled).
 - [ ] Before the repository was made public: the search of T5.07 over every file and the whole history, commit addresses included; private vulnerability reporting on. History is not rewritten here.
@@ -85,8 +89,8 @@ Work: M4.1 `engine/oracle.py`, before anything else; M4.2 `engine/window.py`; M4
 
 Done when:
 
-- [ ] T4.01 to T4.24 and T4.26 pass; at least 12 of 13 engine mutants die.
-- [ ] The oracle's first commit is older than the first commit of any other engine file.
+- [x] T4.01 to T4.24 and T4.26 pass; at least 12 of 13 engine mutants die (13).
+- [x] The oracle's first commit is older than the first commit of any other engine file (467ee9e before 27a5fdb).
 - [ ] The budget tag is older than the first tuning commit; the hashes of O1 are older than the release, the release is older than the delivery and opening of O1.
 - [ ] Alert columns filled for the rows of stop line 1; MISSES.md published.
 
@@ -98,8 +102,8 @@ Work: M5.1 jobs, permissions, pins; M5.2 planted findings and the "0 scanned" fa
 
 Done when:
 
-- [ ] T5.01 to T5.07 pass; every scanner job is red on an empty target; only own tests, own rules and `triage` block.
-- [ ] No job has a secret; `permissions: {}` at the top of every workflow.
+- [ ] T5.01 to T5.07 pass; every scanner job is red on an empty target; only own tests, own rules and `triage` block. (Here: the unit tests pass; the planted and the empty target ran with the real Semgrep, gitleaks, zizmor and pip-audit. osv-scanner, Grype, Syft in the job `image`, the stock packs and CodeQL only run in CI.)
+- [x] No job has a secret; `permissions: {}` at the top of every workflow.
 - [ ] Every finding has a dated decision; accepted ones are accepted by the owner.
 
 ### M6. Assurance: stop line 3
@@ -108,10 +112,10 @@ Work: M6.1 `assurance/status.py`; M6.2 `assurance/residual.py`; M6.3 `assurance/
 
 Done when:
 
-- [ ] T6.01 to T6.16 and T6.20 pass; all 13 status mutants die.
+- [x] T6.01 to T6.16 and T6.20 pass; all 13 status mutants die. (T6.13 on written results; the real rows need the lab.)
 - [ ] Started by the owner: T6.17 to T6.19.
 - [ ] 27 rows filled, VOID rows printed, own and held out apart; the hashes of the held-out files are younger than `tests-freeze-1`, their delivery younger than `tests-freeze-2`. A quick table (one seed) is a true first form, labelled; the full table has three seeds.
-- [ ] `out/` equals its rebuild (T6.09).
+- [x] `out/` equals its rebuild (T6.09).
 - [ ] At least one UNENFORCED statement in each policy; exception EX01 is open and dated; acceptances are the owner's.
 
 True at stop line 3: what evidence noticed and what it did not, by class, with held-out rows. Not true: compliance, audit experience.
@@ -122,8 +126,8 @@ Work: M7.1 README with results from commands; M7.2 fresh-clone check; M7.3 re-pe
 
 Done when:
 
-- [ ] T7.04 to T7.06 pass; T7.07 done or said to be missing.
-- [ ] Every number in the README equals `results/` and names its command.
+- [ ] T7.04 to T7.06 pass; T7.07 done or said to be missing. (T7.04 to T7.06 pass; T7.07 needs a session of its own, section 11.)
+- [x] Every number in the README equals `results/` and names its command.
 - [ ] Section 11 is complete.
 
 ### M8. Drill (later, not claimed)
@@ -225,3 +229,13 @@ What was cut or left open, with the date and the reason. Every entry stays.
 | 2026-12-01 | a check of five controls by a second person is replaced by T7.07 in a separate session; a person may do it later | no person is assigned |
 | 2026-12-01 | benign lab days on a second machine | the Mac is enough |
 | 2026-12-01 | modules A to G | after V1 |
+| 2026-12-01 | the lab: not started; T0.12, T0.16, T3.19, T3.20, T3.23, T6.17 to T6.19, every row, lab days, all lab evidence | only the owner starts it, with a signed scope |
+| 2026-12-01 | `make evasion` and `make ablate` (DETECTION 10, 11), T4.25 | section 8, item 2; the targets were removed from the Makefile instead of failing |
+| 2026-12-01 | CodeQL, stock Semgrep packs, Schemathesis on W01 to W15, osv-scanner, Grype: `[X]` in the scanner comparison | they belong to CI, which has not run |
+| 2026-12-01 | T7.07, five checks performed again from the written procedure | needs a session that has not seen the check code |
+| 2026-12-01 | adversarial review | next; first `harness/`, `tools/heldout.py`, `evalkit/table.py`, `lab/lab_up.sh`, `lab/weak.sh` (AGENT-WORKFLOW 5.4) |
+| 2026-12-01 | the tags `tests-freeze-1`, `budget-1`, `rules-freeze-1`, `tests-freeze-2` and the held-out sessions | after the review; the commands exist (`tools.heldout`, `evalkit.freeze`) |
+| 2026-12-01 | networks and log export of the lab day (DETECTION 9): people who change address, a browser that updates itself | the generator has one address; the day then shows fewer false alerts of R08 than the text promises, and must say so |
+| 2026-12-01 | size guides of SPEC 1.3: the single modules have 1,315 lines against 900 (`make loc`) | correctness first; the guides stay as a wish, and the pure modules can still be read in one sitting each |
+| 2026-12-01 | the shared request count across containers (a file lock on a bind mount of Docker Desktop), isolated gateway mode, the routes a container sees | can only be seen in the lab |
+| 2026-12-01 | shellcheck on `lab/*.sh` | not installed here; `bash -n` is clean |

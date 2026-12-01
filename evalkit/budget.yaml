@@ -1,0 +1,10 @@
+# Fixed before the first threshold is tuned (EVALUATION 3, DETECTION 6). The tag `budget-1` dates it.
+# What counts as a hit is SPEC 11.3 and `evalkit.score.hit`. The code's constants must equal this file.
+alerts_per_lab_day: 2        # episodes that are not hits, all rules together
+level: medium                # this level and above
+lab_day_hours: 8
+benign_seeds: {tune: [101], test: [102, 103]}
+row_seeds: [11, 12, 13]
+quick_seed: 11
+detection_seeds: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30]
+alert_may_open_after_end_s: 600
