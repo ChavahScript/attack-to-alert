@@ -164,6 +164,26 @@ def test_t2_04_ap2_an_action_of_another_type(action: Any) -> None:
     assert (found.allow, found.reason) == (False, "unknown_action")
 
 
+@pytest.mark.parametrize("missing", [None, 7, "u1", {}, object()])
+@pytest.mark.parametrize("action", ["invoice.read", "user.set_roles", "invoice.approve"])
+def test_t2_04_ap2_no_principal_or_no_resource(action: str, missing: Any) -> None:
+    row = TABLE[action]
+    person = Principal("u1", "t1", row.roles, mfa=True)
+    thing = Resource(row.kind, "t1", "x", row.state or "", subject="u2")
+    refused = Decision(False, "missing_identity", False)
+    assert authorize(missing, action, thing) == refused
+    assert authorize(person, action, missing) == refused
+    assert authorize(missing, action, missing) == refused
+    assert authorize(missing, "invoice.delete", missing).reason == "unknown_action"
+
+
+@pytest.mark.parametrize("subject", ["", None, 7])
+def test_t2_04_ap2_a_role_change_of_nobody(subject: Any) -> None:
+    person = Principal("u1", "t1", frozenset({"admin"}), mfa=True)
+    found = authorize(person, "user.set_roles", Resource("user", "t1", subject=subject))
+    assert found == Decision(False, "self_role_change", False)
+
+
 @given(st.text())
 def test_t2_04_ap2_an_unknown_action_is_refused(action: str) -> None:
     assume(action not in TABLE)

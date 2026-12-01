@@ -29,7 +29,11 @@ def operations(api: Api) -> list[Any]:
 
 
 @pytest.mark.filterwarnings("ignore")
-def test_t1_25_two_thousand_cases(api: Api, database: TestDatabase) -> None:
+def test_t1_25_two_thousand_cases(
+    request: pytest.FixtureRequest, api: Api, database: TestDatabase
+) -> None:
+    if "slow" not in request.config.getoption("markexpr"):
+        pytest.skip("nightly: pytest -m slow")
     mine, theirs = Objects(database, "t1"), Objects(database, "t2")
     found = operations(api)
     assert len(found) == 16
