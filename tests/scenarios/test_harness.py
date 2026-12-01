@@ -713,7 +713,7 @@ def test_a_refusal_inside_the_lab_stops_the_rows() -> None:
 
 
 def test_rows_stop_at_the_kill_file() -> None:
-    """`make stop` in the middle of the rows: the run that was going on ends, and no other begins."""
+    """`make stop` in the middle of the rows: the run ends, and no other begins."""
     specs = plan(META, ["C03.F1", "C03.F2"], True, [])
     flag: list[bool] = []
     kept: list[Any] = []
