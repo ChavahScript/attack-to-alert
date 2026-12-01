@@ -139,9 +139,16 @@ def _twin_faults(run: Record, twin: Record | None) -> list[str]:
     if twin["wrong_alerts"]:
         found.append("a wrong alert opened in the twin")
     # None: no control was checked in these runs (an Attack table before M6).
-    if twin["evidence"] is not None and twin["evidence"].get(run["control"]) != "PASSING":
+    if not _passing(twin["evidence"], run["control"]):
         found.append("the evidence of the twin is not PASSING")
     return found
+
+
+def _passing(evidence: Record | None, control: str) -> bool:
+    if evidence is None:
+        return True
+    wanted = [control] if control != "none" else sorted(evidence)  # the pair has two controls
+    return all((evidence.get(c) or {}).get("status") == "PASSING" for c in wanted)
 
 
 def budget(

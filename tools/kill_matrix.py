@@ -92,6 +92,15 @@ def export(commit: str, target: Path) -> None:
         tar.extractall(target, filter="data")
 
 
+def apply(patch: Path, tree: Path) -> None:
+    """Check first, then apply. The tree is no repository, and none above it counts."""
+    env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(tree.parent)}
+    for check in (["--check"], []):
+        subprocess.run(
+            ["git", "apply", *check, str(patch)], cwd=tree, check=True, capture_output=True, env=env
+        )
+
+
 def environment(tree: Path) -> dict[str, str]:
     keep = ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "A2A_ADMIN_DSN", "VIRTUAL_ENV")
     env = {k: os.environ[k] for k in keep if k in os.environ}
@@ -139,12 +148,7 @@ def run_tree(commit: str, patch: Patch | None, killers: set[str]) -> Run:
         export(commit, tree)
         try:
             if patch is not None:
-                for check in (["--check"], []):
-                    subprocess.run(
-                        ["git", "apply", *check, str(patch.file)],
-                        cwd=tree, check=True, capture_output=True,
-                        env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tree.parent)},
-                    )  # fmt: skip
+                apply(patch.file, tree)
             env = environment(tree)
             marks = ("-m", "(unit or db) and not slow")
             run.results = pytest_run(tree, env, ("tests/security", *marks))

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -67,7 +68,14 @@ def append(path: Path, result: Mapping[str, Any]) -> None:
         out = csv.DictWriter(file, COLUMNS, lineterminator="\n", extrasaction="ignore")
         if new:
             out.writeheader()
-        out.writerow({k: "" if result.get(k) is None else result[k] for k in COLUMNS})
+        out.writerow({k: cell(result.get(k)) for k in COLUMNS})
+
+
+def cell(value: Any) -> Any:
+    """What a cell holds: nothing for None, JSON for the evidence of a run."""
+    if isinstance(value, dict):
+        return json.dumps(value, sort_keys=True, separators=(",", ":"))
+    return "" if value is None else value
 
 
 def failed(spec: Spec, error: HostError) -> dict[str, Any]:

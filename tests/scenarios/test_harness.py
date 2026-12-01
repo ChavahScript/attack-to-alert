@@ -359,6 +359,11 @@ class FakeHost:
         self.done.append(f"contain {alert_id}")
         return True
 
+    def checks(self, run: str, controls: Any, patches: Any, folder: Path) -> dict[str, Any]:
+        names = " ".join([*controls, *(p.stem for p in patches)])
+        self.done.append(f"checks {names} in {folder.parent.name}")
+        return {c: {"red": ["live"], "status": "FAILING", "checks": 1} for c in controls}
+
     def record(self, run: str) -> dict[str, Any]:
         return self.records
 
@@ -415,6 +420,30 @@ def test_a_run_of_a_drift_row() -> None:
     assert "ALTER ROLE payables_app BYPASSRLS" in steps[guard + 1]
     assert "NOBYPASSRLS" in steps[-2]
     assert steps[-1] == "lab_down.sh"
+
+
+@pytest.mark.parametrize(
+    "row, kind, expected",
+    [
+        ("C02.F3", OFF, "checks C02 in rows"),
+        ("C08.F1", OFF, "checks C08 W09 W13 in rows"),
+        ("PAIR1", OFF, "checks C01 C02 W01 in rows"),
+        ("C08.F1", TWIN, "checks C05 C08 in rows"),
+        ("C01.F1", TWIN, "checks C01 C02 C05 C07 in rows"),
+    ],
+)
+def test_the_checks_run_against_this_build_and_before_the_undo(
+    monkeypatch: Any, row: str, kind: str, expected: str
+) -> None:
+    monkeypatch.setattr("harness.run.CHECKS", ROOT / "pyproject.toml")  # it is there
+    host = FakeHost(truth())
+    result = one(row, host, kind)
+    at = host.done.index(expected)
+    assert all(at < i for i, d in enumerate(host.done) if "NOBYPASSRLS" in d)
+    assert set(result["evidence"]) == set(expected.split()[1:-2]) - {"W01", "W09", "W13"}
+    look = FakeHost(truth())
+    assert one(row, look, LOOKALIKE)["evidence"] is None
+    assert not any(d.startswith("checks") for d in look.done)
 
 
 def test_a_weak_row_is_started_by_name_and_has_no_drift() -> None:
@@ -568,6 +597,7 @@ def test_results_are_one_line_per_run_and_quick_ones_apart(tmp_path: Path) -> No
     append(path, {**result, "seed": 12, "alert_s": None})
     lines = read_done(path)
     assert list(lines[0]) == list(COLUMNS)
+    assert lines[0]["evidence"] == "" or json.loads(lines[0]["evidence"]) == result["evidence"]
     assert (lines[0]["row"], lines[0]["alert_s"], lines[1]["alert_s"]) == ("C02.F3", "2.0", "")
     saved = json.loads(save(result, tmp_path).read_text())
     assert saved["run"] == result["run"]

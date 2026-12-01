@@ -23,6 +23,7 @@ from scenarios.steps import ATTACKS, PEOPLE, TWINS
 
 WARM_UP, AFTER_END, PROBE_WAIT = 120, 90, 330
 RESULTS = ROOT / "results" / "rows"
+CHECKS = ROOT / "assurance" / "collect.py"
 CATALOG = (
     "psql", "-U", "postgres", "-d", "payables", "-At", "-c",
     "SELECT rolname, rolsuper, rolbypassrls, rolcanlogin FROM pg_roles ORDER BY 1",
@@ -45,6 +46,7 @@ class Spec:
     drift: str = "none"
     names: tuple[str, ...] = ()
     silent_refusal: str = "rls"
+    controls: tuple[str, ...] = ()  # whose checks run against this build
     without_code: bool = False
     drawn: bool = False
 
@@ -67,6 +69,7 @@ def make_spec(
     entry = meta["rows"].get(row) if row else NOTHING
     if entry is None:
         raise KeyError(f"no row {row} in weak/meta.yaml")
+    attack = attack or entry["scenario"]
     parts = [meta["patches"][p] for p in entry["build"]]
     if entry["drift"] != "none":
         parts.append(meta["drifts"][entry["drift"]])
@@ -75,7 +78,7 @@ def make_spec(
         run=f"{row or 'main'}-{kind}-{seed}-{secrets.token_hex(3)}",
         row=row or "main",
         control=entry["control"],
-        attack=attack or entry["scenario"],
+        attack=attack,
         seed=seed,
         kind=kind,
         build=tuple(entry["build"]) if off else (),
@@ -84,9 +87,27 @@ def make_spec(
         silent_refusal=next((p["silent_refusal"] for p in parts if "silent_refusal" in p), "rls")
         if off
         else "rls",
+        controls=_controls(meta, entry) if off else _all_controls(meta, attack),
         without_code=bool(entry.get("without_code", False)) and off,
         drawn=drawn,
     )
+
+
+def _controls(meta: Mapping[str, Any], entry: Mapping[str, Any]) -> tuple[str, ...]:
+    """The row's control; for the pair, the controls of its two off-ways."""
+    if entry["control"] != "none":
+        return (entry["control"],)
+    ways = {*entry["build"], entry["drift"]}
+    rows = [r for r in meta["rows"].values() if r["control"] != "none"]
+    return tuple(
+        sorted({r["control"] for r in rows if ways & {*r["build"], r["drift"]} - {"none"}})
+    )
+
+
+def _all_controls(meta: Mapping[str, Any], attack: str) -> tuple[str, ...]:
+    """Rows with one attack share their twins, so a twin runs the checks of all their controls."""
+    rows = [r for r in meta["rows"].values() if r["scenario"] == attack]
+    return tuple(sorted({c for r in rows for c in _controls(meta, r)}))
 
 
 class Run:
@@ -144,7 +165,11 @@ class Run:
             self._contain_if_found()
             host.wait(1)
         truth = self._truth(draft=False)
-        return self._result(truth)
+        result = self._result(truth)
+        if spec.controls and spec.kind != LOOKALIKE and CHECKS.exists():
+            patches = [ROOT / "weak" / f"{p}.patch" for p in spec.build]
+            result["evidence"] = host.checks(spec.run, spec.controls, patches, RESULTS / spec.run)
+        return result
 
     def _phase_now(self, name: str, container: str) -> None:
         self.host.inside(container, *self._command(name), quiet=True)
@@ -295,7 +320,7 @@ class Run:
             "levels": sorted({a["level"] for a in alerts}, key=LEVELS.index),
             **(self.contained or none),
             "without_code_accepted": self.without_code_accepted,
-            "evidence": None,
+            "evidence": None,  # None: no control was checked in this run
             "knobs": truth["knobs"], "error": truth["error"],
         }  # fmt: skip
 

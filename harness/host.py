@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
+import tempfile
 import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -91,6 +93,30 @@ class Host:
             process.stdin.close()
             process.stdout.read()
             return process.wait() == 0
+
+    def checks(
+        self, run: str, controls: Sequence[str], patches: Sequence[Path], folder: Path
+    ) -> dict[str, Any]:
+        """The controls' checks against this build (SPEC 11.1 step 7), from a copy of its own tree.
+
+        Records go to `folder` and never to `evidence/`: a row must not turn `main` red.
+        """
+        from tools.kill_matrix import apply, environment, export
+
+        with tempfile.TemporaryDirectory(prefix="a2a-row-") as copy:
+            tree = Path(copy).resolve()
+            export("HEAD", tree)
+            for patch in patches:
+                apply(patch, tree)
+            named = [x for c in controls for x in ("--control", c)]
+            done = subprocess.run(
+                [sys.executable, "-m", "assurance.collect", "--row", run, "--lab",
+                 "--out", str(folder), *named],
+                cwd=tree, env=environment(tree), capture_output=True, text=True, check=False,
+            )  # fmt: skip
+        if done.returncode:
+            raise HostError(f"checks of {run}: {done.stderr[-300:]}", done.returncode)
+        return dict(json.loads((folder / "evidence.json").read_text(encoding="utf-8")))
 
     def record(self, run: str) -> dict[str, Any]:
         path = BOX / "runs" / run / "record.json"

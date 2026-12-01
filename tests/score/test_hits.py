@@ -172,7 +172,7 @@ def twin(seed: int = 11, **changes: Any) -> dict[str, Any]:
         "seed": seed,
         "outcome": "blocked",
         "wrong_alerts": 0,
-        "evidence": {"C02": "PASSING"},
+        "evidence": {"C02": {"status": "PASSING"}},
     }
     return base | changes
 
@@ -180,7 +180,11 @@ def twin(seed: int = 11, **changes: Any) -> dict[str, Any]:
 def test_t3_24_pair_makes_one_line_per_row_and_build() -> None:
     runs = [run(s, alert_s=a) for s, a in ((11, 4.0), (12, 9.0), (13, None))]
     other = run(row="C01.F1", control="C01", build="weak:C01.F1", blocked_by="rls")
-    twins = [twin(11, evidence={"C02": "PASSING", "C01": "PASSING"}), twin(12), twin(13)]
+    twins = [
+        twin(11, evidence={"C02": {"status": "PASSING"}, "C01": {"status": "PASSING"}}),
+        twin(12),
+        twin(13),
+    ]
     first, second = pair([*runs, other], twins)
     assert (first["row"], first["build"], first["n"]) == ("C01.F1", "weak:C01.F1", 1)
     assert first["attack"] == "blocked by rls"
@@ -209,8 +213,14 @@ def test_a_miss_in_two_of_three_is_an_infinite_median() -> None:
         ([twin(outcome="worked")], "the twin worked"),
         ([twin(outcome="failed")], "the twin failed"),
         ([twin(wrong_alerts=1)], "a wrong alert opened in the twin"),
-        ([twin(evidence={"C02": "FAILING"})], "the evidence of the twin is not PASSING"),
-        ([twin(evidence={"C01": "PASSING"})], "the evidence of the twin is not PASSING"),
+        (
+            [twin(evidence={"C02": {"status": "FAILING"}})],
+            "the evidence of the twin is not PASSING",
+        ),
+        (
+            [twin(evidence={"C01": {"status": "PASSING"}})],
+            "the evidence of the twin is not PASSING",
+        ),
     ],
 )
 def test_t3_24_void(twins: list[dict[str, Any]], reason: str) -> None:
@@ -229,10 +239,19 @@ def test_a_row_without_a_check_is_not_void_for_its_evidence() -> None:
     assert line["twin"] == "clean"
 
 
+@pytest.mark.parametrize("status, twin_is", [("PASSING", "clean"), ("FAILING", "VOID")])
+def test_the_pair_needs_the_evidence_of_both_its_controls(status: str, twin_is: str) -> None:
+    both = {"C01": {"status": "PASSING"}, "C02": {"status": status}}
+    (line,) = pair([run(row="PAIR1", control="none")], [twin(evidence=both)])
+    assert line["twin"] == twin_is
+
+
 def test_a_row_without_an_attack() -> None:
     off = run(row="C09.F4", control="C09", scenario="none", outcome=None, blocked_by=None,
               alert_s=None, rule=None, contain_s=None)  # fmt: skip
-    (line,) = pair([off], [twin(scenario="none", outcome=None, evidence={"C09": "PASSING"})])
+    (line,) = pair(
+        [off], [twin(scenario="none", outcome=None, evidence={"C09": {"status": "PASSING"}})]
+    )
     assert (line["attack"], line["twin"]) == ("n/a", "clean")
 
 
