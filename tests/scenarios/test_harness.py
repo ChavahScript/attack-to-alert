@@ -259,7 +259,7 @@ def test_people_stop_when_told() -> None:
 
 
 def test_the_probe_is_one_fixed_request_every_two_seconds() -> None:
-    lab = FakeLab(secrets={"probe": "stolen"})
+    lab = FakeLab(secrets={"probe": "stolen", "probeagent": "thief/1.0"})
     found = []
     for probe in probes(lab, "RUNMARK-x", lambda: len(found) >= 3):
         found.append(probe)
@@ -268,7 +268,9 @@ def test_the_probe_is_one_fixed_request_every_two_seconds() -> None:
         ("stolen", "/v1/invoices", "RUNMARK-x")
     }
     assert lab.waited == [2.0] * 3
-    endless = FakeLab(secrets={"probe": "stolen"})
+    # Another client with this token would be what R08 looks for.
+    assert {s.agent for s in lab.sent} == {"thief/1.0"}
+    endless = FakeLab(secrets={"probe": "stolen", "probeagent": "thief/1.0"})
     assert 100 < len(list(probes(endless, "RUNMARK-x", lambda: False))) < 200
 
 

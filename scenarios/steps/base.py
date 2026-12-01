@@ -107,6 +107,7 @@ class Actor:
         self.token = token or lab.token(sub, mfa=mfa, audience=audience)
         if attack:
             lab.keep("probe", self.token)
+            lab.keep("probeagent", self._agent)
 
     def send(
         self,

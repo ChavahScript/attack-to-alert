@@ -2,7 +2,8 @@
 
     python -m harness.probe --run R --attack S05
 
-Every 2 s one fixed request with the attack's token, until a person's decision or the token's end.
+Every 2 s one fixed request with the attack's token and from its client (another one would be what
+R08 looks for), until a person's decision or the token's end.
 It prints the request id of each, and nothing about the answer: whether a probe was refused as
 `session_revoked` is read from its event.
 """
@@ -28,11 +29,11 @@ TOKEN_LIFE = 320
 
 
 def probes(lab: Lab, marker: str, stop: Callable[[], bool]) -> Iterator[dict[str, object]]:
-    token = lab.kept("probe")
+    token, agent = lab.kept("probe"), lab.kept("probeagent")
     ends = lab.now_ms() + TOKEN_LIFE * 1000
     while lab.now_ms() < ends and not stop():
         at = lab.now_ms()
-        reply = lab.send(token, "GET", "/v1/invoices", query={"q": marker}, agent="probe")
+        reply = lab.send(token, "GET", "/v1/invoices", query={"q": marker}, agent=agent)
         yield {"at": at, "request_id": reply.request_id}
         lab.wait(EVERY)
 

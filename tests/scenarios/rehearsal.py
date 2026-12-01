@@ -279,6 +279,7 @@ class Rehearsal:
         return sorted({"api", "db", "idp", "collector", "respond"} - self.stopped)
 
     def contain(self, alert_id: str, code: Callable[[str], str]) -> bool:
+        self.wait(0.3)  # a command in a container takes a moment
         alert = find_alert(self.folder / "alerts" / "alerts.jsonl", alert_id)
         assert alert is not None
         work = Containment(
@@ -379,7 +380,7 @@ class Rehearsal:
     def _canaries(self) -> frozenset[str]:
         from payables.seed import canary_list, make_seed
 
-        return frozenset(canary_list(make_seed(1)))
+        return frozenset(canary_list(make_seed(1)).split())
 
     def close(self) -> None:
         self.runner.close()
