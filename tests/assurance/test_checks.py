@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from dataclasses import replace
@@ -418,6 +417,7 @@ def test_every_own_row_that_is_a_patch_turns_red(ident: str, cluster, tmp_path: 
         "made = {c.kind: run(c, ctx) for c in checks(sys.argv[1]) if c.env == 'ci'}\n"
         "print(json.dumps({k: [o.result, *o.notes] for k, o in made.items()}))\n"
     )
+    from tools.kill_matrix import environment
     from tools.scanner_compare import tree_at
 
     tree_at(ROOT, tmp_path, None)
@@ -426,7 +426,7 @@ def test_every_own_row_that_is_a_patch_turns_red(ident: str, cluster, tmp_path: 
         subprocess.run(["git", "apply", str(patch)], cwd=tmp_path, check=True)
     done = subprocess.run(
         [sys.executable, "-W", "ignore", "-c", script, row["control"]], cwd=tmp_path, check=False,
-        capture_output=True, text=True, env={**os.environ, "PYTHONPATH": str(tmp_path)},
+        capture_output=True, text=True, env=environment(tmp_path) | {"PYTHONPATH": str(tmp_path)},
     )  # fmt: skip
     assert done.returncode == 0, done.stderr[-500:]
     got = json.loads(done.stdout)
