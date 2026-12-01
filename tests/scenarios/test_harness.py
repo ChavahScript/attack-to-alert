@@ -712,6 +712,20 @@ def test_a_refusal_inside_the_lab_stops_the_rows() -> None:
     assert len(played) == 1
 
 
+def test_rows_stop_at_the_kill_file() -> None:
+    """`make stop` in the middle of the rows: the run that was going on ends, and no other begins."""
+    specs = plan(META, ["C03.F1", "C03.F2"], True, [])
+    flag: list[bool] = []
+    kept: list[Any] = []
+
+    def broken(_: Any) -> Any:
+        flag.append(True)
+        raise HostError("api: gone", 1)
+
+    assert carry_out(specs, broken, kept.append, lambda: bool(flag)) == 78
+    assert len(kept) == 1
+
+
 def test_rows_stop_at_the_first_refusal() -> None:
     specs = plan(META, ["C03.F1", "C03.F2"], True, [])
     kept: list[Any] = []

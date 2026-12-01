@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -24,7 +25,7 @@ from typing import Any
 from evalkit.freeze import digest
 from harness.gate import refuse_unless_owner
 from harness.heldout import opened
-from harness.host import ROOT, Host, HostError, database_ready, patch_file, read_meta
+from harness.host import ROOT, RUN, Host, HostError, database_ready, patch_file, read_meta
 from harness.run import OFF, RESULTS, TWIN, Run, Spec, make_spec, save
 
 SEEDS = (11, 12, 13)
@@ -155,10 +156,14 @@ def carry_out(
     specs: Sequence[Spec],
     play: Callable[[Spec], Mapping[str, Any]],
     keep: Callable[[Mapping[str, Any]], object],
+    stopped: Callable[[], bool] = lambda: False,
 ) -> int:
     """All runs in order. 0, or the code of the refusal that stopped them."""
     for spec in specs:
         for attempt in range(2):
+            if stopped():
+                print("stopped: lab/run/STOP is there (make stop)", file=sys.stderr)
+                return 78
             try:
                 result = play(spec)
             except HostError as error:
@@ -227,7 +232,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if held := [r for r in rows if r.endswith(".H")]:
         opened(ROOT, held, "make rows" if args.all else f"make row ROW={args.row}")
     print(f"{len(specs)} runs in the lab, {len(static)} without it")
-    return carry_out([*specs, *static], play, keep)
+    return carry_out([*specs, *static], play, keep, lambda: os.path.lexists(RUN / "STOP"))
 
 
 if __name__ == "__main__":
