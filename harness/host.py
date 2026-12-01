@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "lab" / "run"
 BOX = RUN / "box" / "harness"
 COMPOSE = ("docker", "compose", "-f", "lab/compose.yaml", "-p", "a2a", "--profile", "lab")
-SHARED = ("telemetry", "alerts")
+SHARED = ("telemetry", "alerts", "spool", "log")
 SCRIPTS = frozenset({"weak.sh", "lab_up.sh", "lab_down.sh"})
 
 

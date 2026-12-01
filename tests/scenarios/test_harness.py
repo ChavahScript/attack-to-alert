@@ -488,7 +488,7 @@ def test_benign_traffic_that_broke_makes_the_run_void(people: FakeProcess) -> No
 
 def test_the_checks_of_a_copy_see_what_the_lab_writes(tmp_path: Path) -> None:
     state = tmp_path / "state"
-    for name in ("telemetry", "alerts"):
+    for name in ("telemetry", "alerts", "spool", "log"):
         (state / name).mkdir(parents=True)
     (state / "alerts" / "alerts.jsonl").write_text("{}\n")
     (tmp_path / "tree").mkdir()
