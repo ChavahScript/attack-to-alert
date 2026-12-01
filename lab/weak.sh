@@ -1,0 +1,31 @@
+#!/bin/bash
+# Builds the weak image of a row, for the owner, at a terminal: weak.sh C01.F1
+# Copies the tree to a temporary folder, applies the patches of the row, builds a local image that
+# has no registry name. Nothing is started here.
+. "$(dirname "$0")/common.sh"
+row=${1:-}
+case "$row" in '' | *[!A-Z0-9.]*) echo "usage: weak.sh C01.F1" >&2; exit 2 ;; esac
+{ : </dev/tty; } 2>/dev/null || { echo "weak builds are started at a terminal" >&2; exit 75; }
+docker_reachable
+[ -z "$(git status --porcelain)" ] || { echo "the tree is not clean" >&2; exit 65; }
+patches=$(uv run --quiet --locked python -c '
+import sys
+import yaml
+rows = yaml.safe_load(open("weak/meta.yaml", encoding="utf-8"))
+entries = rows.get("patches", rows) if isinstance(rows, dict) else rows
+items = entries.items() if isinstance(entries, dict) else ((e["id"], e) for e in entries)
+wanted = sys.argv[1]
+found = [i for i, e in items if wanted == i or wanted in ([e["row"]] if isinstance(e.get("row"), str) else e.get("row") or [])]
+print(" ".join(found))' "$row") || exit 65
+[ -n "$patches" ] || { echo "no patch for $row in weak/meta.yaml" >&2; exit 65; }
+work=$(mktemp -d "${TMPDIR:-/tmp}/a2a-weak.XXXXXX") || exit 1
+trap 'find "$work" -delete' EXIT
+git archive HEAD | tar -x -C "$work" || exit 1
+for patch in $patches; do
+    file="weak/$patch.patch"
+    [ -f "$file" ] || continue # a drift is a command against the running lab, not a patch
+    (cd "$work" && git apply --check "$file" && git apply "$file") || exit 65
+done
+docker build --quiet --build-arg "A2A_BUILD=weak:$row" --label a2a.project=a2a \
+    --label a2a.weak=true --label "a2a.build=weak:$row" \
+    --file "$work/lab/Dockerfile" --tag "a2a-weak:$(printf '%s' "$row" | tr 'A-Z' 'a-z')" "$work"

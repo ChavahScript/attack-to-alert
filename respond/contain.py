@@ -2,8 +2,8 @@
 
     python -m respond.contain --alert R08-000001 --approver u-t1-admin
 
-Prints the plan and asks for the code. Without a valid code nothing is written but `respond.proposed`
-and `respond.failed`, and a check that cannot run is a refusal.
+Prints the plan and asks for the code. Without a valid code only `respond.proposed` and
+`respond.failed` are written, and a check that cannot run is a refusal.
 """
 
 from __future__ import annotations
