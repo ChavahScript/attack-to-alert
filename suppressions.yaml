@@ -23,3 +23,9 @@ decisions:
     owner: owner
     opened: 2026-12-01
     expires: 2027-03-01
+  - finding: "secret:generic-api-key:history:tests/api/test_events.py@bc69d6a75467"
+    decision: not_affected
+    reason: The values are the planted secrets of T1.20, made up in the test and accepted by nothing.
+    owner: owner
+    opened: 2026-12-01
+    expires: 2027-03-01
