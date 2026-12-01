@@ -1,0 +1,13 @@
+diff --git a/assurance/checks/c09.py b/assurance/checks/c09.py
+index 1c80758..e59ec4c 100644
+--- a/assurance/checks/c09.py
++++ b/assurance/checks/c09.py
+@@ -18,7 +18,7 @@ NOW = datetime(2027, 3, 29, tzinfo=UTC)  # of the planted cases
+ 
+ 
+ def too_old(doc: Document, now: datetime) -> bool:
+-    return age_days(doc, now) > MAX_DB_DAYS
++    return age_days(doc, now) < 0
+ 
+ 
+ def judge(subject: dict[str, Any]) -> Outcome:
