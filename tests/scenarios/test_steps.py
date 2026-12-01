@@ -268,9 +268,10 @@ def test_s06a_deletes_the_named_actions_and_nothing_else() -> None:
     from scenarios.steps.in_api import hide
 
     conn = FakeConnection(refuse=False)
-    assert hide(conn, "a", ["req-1"], 10) == {"deleted": 2, "refused": ""}  # type: ignore[arg-type]
+    # Two rows for each of the three tenants of this connection.
+    assert hide(conn, "a", ["req-1"], 10) == {"deleted": 6, "refused": ""}  # type: ignore[arg-type]
     deletes = [s for s in conn.statements if s[0].startswith("DELETE")]
-    assert [params for _, params in deletes] == [(["req-1"],)]
+    assert [params for _, params in deletes] == [(["req-1"],)] * 3
 
 
 @pytest.mark.parametrize("last, keep", [(1, 32), (10, 30)])

@@ -23,8 +23,10 @@ from payables import config
 from roe.client import KEY_FILE, Client, Refused
 from roe.load import load_scope
 from scenarios.model import draw, load, new_marker, split_attack
+from scenarios.outside import GOALS, parse
+from scenarios.outside import play as play_list
 from scenarios.steps import phase
-from scenarios.steps.base import Context, Lab, Request, StepFailed
+from scenarios.steps.base import Attack, Context, Lab, Request, StepFailed
 
 
 def new_record(run: str, attack: str, seed: int, drawn: bool) -> dict[str, Any]:
@@ -42,7 +44,14 @@ def new_record(run: str, attack: str, seed: int, drawn: bool) -> dict[str, Any]:
     }
 
 
-def play(lab: Lab, record: dict[str, Any], name: str, ids: dict[str, list[str]], save: Any) -> None:
+def play(
+    lab: Lab,
+    record: dict[str, Any],
+    name: str,
+    ids: dict[str, list[str]],
+    save: Any,
+    step: Attack | None = None,
+) -> None:
     """Run one phase and keep the record current, so that a run can be judged while it goes on."""
 
     def note(request: Request) -> None:
@@ -61,7 +70,7 @@ def play(lab: Lab, record: dict[str, Any], name: str, ids: dict[str, list[str]],
     # A phase that does not end leaves the run incomplete.
     record["completed"] = False
     try:
-        phase(record["attack"], name).step(lab, ctx)
+        (step or phase(record["attack"], name).step)(lab, ctx)
         record["completed"] = True
     except (StepFailed, Refused, OSError, RuntimeError, ValueError, KeyError, IndexError) as error:
         record["error"] = f"{name}: {type(error).__name__}: {error}"[:300]
@@ -83,6 +92,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--phase", required=True)
     parser.add_argument("--run", required=True)
     parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--outside", choices=tuple(GOALS), help="the list in place of the phase")
     parser.add_argument("--drawn", action="store_true", help="knobs from the seed (detection runs)")
     args = parser.parse_args(argv)
     scenario = split_attack(args.attack)[0]
@@ -103,7 +113,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     save = saver(path)
     save(record)
     if args.phase != "open":  # "open" only makes the record, so that the witness has a marker
-        play(lab, record, args.phase, read_ids(args.seed), save)
+        step = None
+        if args.outside and args.phase == GOALS[args.outside].phase:
+            lines = parse((folder / "outside.jsonl").read_text(encoding="utf-8"))
+
+            def step(lab: Lab, ctx: Context) -> None:
+                play_list(lines, lab, ctx, args.outside)
+
+        play(lab, record, args.phase, read_ids(args.seed), save, step)
     return 1 if record["error"] else 0
 
 

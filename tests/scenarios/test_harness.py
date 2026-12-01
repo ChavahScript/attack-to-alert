@@ -393,6 +393,9 @@ class FakeHost:
     def flag(self, run: str, name: str) -> None:
         self.done.append(f"flag {name}")
 
+    def put(self, run: str, name: str, text: str) -> None:
+        self.done.append(f"put {name}")
+
     def lines(self, name: str) -> list[dict[str, Any]]:
         return self.alerts if name.startswith("alerts") else self.telemetry
 
@@ -537,6 +540,35 @@ def test_a_stopped_collector_is_started_again() -> None:
         "stop collector",
         "start collector",
     ]
+
+
+def test_a_list_from_outside_stands_in_for_the_requests_of_the_own_attack(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    from dataclasses import replace
+
+    (tmp_path / "O1.jsonl").write_text("{}\n")
+    monkeypatch.setattr("harness.run.OUTSIDE", tmp_path)
+    host = FakeHost(truth(outcome="worked", blocked_by="none"))
+    spec = replace(make_spec(META, "PAIR1", 11, OFF), outside="O1", controls=())
+    result = Run(host, spec, META).play()  # type: ignore[arg-type]
+    assert host.done[0] == "lab_up.sh PAIR1"
+    put = next(i for i, d in enumerate(host.done) if d == "put outside.jsonl")
+    sent = [i for i, d in enumerate(host.done) if "--phase attack" in d]
+    assert len(sent) == 1
+    assert put < sent[0]
+    assert host.done[sent[0]].endswith("--outside O1")
+    assert (result["outside"], result["scenario"]) == ("O1", "S01a")
+
+
+def test_a_list_from_outside_is_not_run_before_it_was_opened(monkeypatch: Any, capsys: Any) -> None:
+    """Nothing is delivered and nothing is frozen: exit code 77, and no lab."""
+    from harness import run as module
+
+    monkeypatch.setattr(module, "refuse_unless_owner", lambda _: None)
+    monkeypatch.setattr(module, "why_closed", lambda *_: [])
+    assert module.main(["--outside", "O1", "--seed", "11"]) == 77
+    assert "not opened" in capsys.readouterr().err
 
 
 def test_s06_asks_the_guard_before_it_goes_into_the_container() -> None:

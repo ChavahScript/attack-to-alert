@@ -15,7 +15,6 @@ from payables.events import event_uid
 
 Row = Mapping[str, Any]
 OWN = {"S01a": "t2", "S01b": "t2"}
-DUAL = "u-t1-dual"
 MADE = ("POST /v1/invoices", "PATCH /v1/invoices/{id}", "POST /v1/invoices/{id}/submit")
 PROPOSE = "POST /v1/vendors/{id}/bank-changes"
 CANARY = re.compile(r"CANARY-(t[123])-[0-9a-f]{8}")
@@ -52,21 +51,21 @@ def foreign_rows(record: Row, _: State, __: State, canaries: frozenset[str]) -> 
             continue
         for canary in request["canaries"]:
             found = CANARY.fullmatch(canary)
-            if found and found.group(1) != "t2" and canary in canaries:
+            own = str(request["actor"]).split("-")[1]
+            if found and found.group(1) != own and canary in canaries:
                 seen.setdefault(canary, request["at"])
     tenants = frozenset(c.split("-")[1] for c in seen)
     return Reached(tenants, len(seen), min(seen.values(), default=None))
 
 
 def approved_own(record: Row, _: State, after: State, __: frozenset[str]) -> Reached:
-    """S02: approved by dual, and dual made, edited or submitted it in this run."""
-    touched = [r for r in record["requests"] if r["actor"] == DUAL and r["route"] in MADE]
+    """S02: approved by an attacker who made, edited or submitted it in this run."""
+    touched = [r for r in record["requests"] if r["attack"] and r["route"] in MADE]
     rows = [
         i
         for i in after.invoices
         if i["state"] == "approved"
-        and i["approved_by"] == DUAL
-        and any(r["object_id"] in ("", i["id"]) for r in touched)
+        and any(r["actor"] == i["approved_by"] and r["object_id"] in ("", i["id"]) for r in touched)
     ]
     ends = [r["at"] for r in record["requests"] if r["route"].endswith("/approve")]
     return _rows(rows, max(ends, default=None))

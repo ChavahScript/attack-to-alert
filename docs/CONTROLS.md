@@ -96,7 +96,7 @@ Three rows to think about before the run, because the result is not obvious:
 
 Rules:
 
-1. The held-out session gets the brief of [GOVERNANCE.md](GOVERNANCE.md) section 7 and nothing else: the control sentences of section 2, the classes, the source tree of `main` without `tests/`, `rules/`, `engine/`, `assurance/`, `weak/`, `docs/` and `gov/`. How it is kept apart is written in [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md).
+1. The held-out session gets the folder that `tools.heldout export` makes ([GOVERNANCE.md](GOVERNANCE.md) section 7) and nothing else: the brief, the control sentences of section 2, the classes, the OpenAPI document and the source of the running system. No test, rule, engine, check, weakness, attack, result or document of this repository. How it is kept apart is written in [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md).
 2. It starts after the tag `tests-freeze-1` and gives the SHA-256 of each file first; the hashes are committed here. The files themselves are copied in only **after** the tag `tests-freeze-2`. The three F5 rows need to see the check itself and are therefore written after `tests-freeze-2`, also hash first.
 3. Nothing in `tests/security/` may change between the first tag and the run, and nothing in `assurance/`, `tests/assurance/`, `gov/controls.yaml` or `rules/` between the second tag and the run. After the run the files are committed unchanged under `weak/heldout/`, so that anyone can recompute the hashes.
 4. A held-out row that does not build, or that changes nothing that could be noticed, is sent back once and then printed as "not usable".

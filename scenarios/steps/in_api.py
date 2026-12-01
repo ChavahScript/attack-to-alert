@@ -30,10 +30,13 @@ def hide(conn: Connection[Any], variant: str, request_ids: list[str], last: int)
 
 
 def _delete_actions(conn: Connection[Any], request_ids: list[str]) -> int:
-    conn.execute("SELECT set_config('app.tenant', 't2', true)")
-    return conn.execute(
-        "DELETE FROM audit_event WHERE event->>'correlation_uid' = ANY (%s)", (request_ids,)
-    ).rowcount
+    deleted = 0
+    for tenant in TENANTS[:3]:
+        conn.execute("SELECT set_config('app.tenant', %s, true)", (tenant,))
+        deleted += conn.execute(
+            "DELETE FROM audit_event WHERE event->>'correlation_uid' = ANY (%s)", (request_ids,)
+        ).rowcount
+    return deleted
 
 
 def _cut_the_end(conn: Connection[Any], request_ids: list[str], last: int) -> int:

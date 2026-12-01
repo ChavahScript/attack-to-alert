@@ -140,6 +140,12 @@ class Host:
         path = BOX / "runs" / run / "record.json"
         path.write_text(json.dumps(record), encoding="utf-8")
 
+    def put(self, run: str, name: str, text: str) -> None:
+        """A file for the steps of a run: a list of requests of the outside set."""
+        path = BOX / "runs" / run / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
     def flag(self, run: str, name: str) -> None:
         (BOX / "runs" / run / name).touch()
 
@@ -174,9 +180,14 @@ def database_ready() -> bool:
 
 
 def read_meta(path: Path = ROOT / "weak" / "meta.yaml") -> dict[str, Any]:
+    """`weak/meta.yaml`, and beside it the held-out rows that were delivered, read and may run."""
     import yaml
 
-    return dict(yaml.safe_load(path.read_text(encoding="utf-8")))
+    from harness.heldout import delivered
+
+    meta = dict(yaml.safe_load(path.read_text(encoding="utf-8")))
+    more = delivered() if path == ROOT / "weak" / "meta.yaml" else {}
+    return {k: {**v, **more.get(k, {})} for k, v in meta.items()}
 
 
 def patch_file(meta: Mapping[str, Any], name: str) -> Path:

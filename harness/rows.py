@@ -23,6 +23,7 @@ from typing import Any
 
 from evalkit.freeze import digest
 from harness.gate import refuse_unless_owner
+from harness.heldout import opened
 from harness.host import ROOT, Host, HostError, database_ready, patch_file, read_meta
 from harness.run import OFF, RESULTS, TWIN, Run, Spec, make_spec, save
 
@@ -223,6 +224,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         save(result)
         append(path, {**result, "mode": mode, "commit": commit, "frozen": frozen})
 
+    if held := [r for r in rows if r.endswith(".H")]:
+        opened(ROOT, held, "make rows" if args.all else f"make row ROW={args.row}")
     print(f"{len(specs)} runs in the lab, {len(static)} without it")
     return carry_out([*specs, *static], play, keep)
 

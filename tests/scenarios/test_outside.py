@@ -14,7 +14,7 @@ from tests.support import needs
 needs("scenarios/outside.py")
 
 from scenarios.model import InvalidScenario  # noqa: E402
-from scenarios.outside import parse, play  # noqa: E402
+from scenarios.outside import GOALS, parse, play  # noqa: E402
 from scenarios.steps.base import Reply  # noqa: E402
 from tests.scenarios.fakes import FakeLab, context  # noqa: E402
 
@@ -105,3 +105,53 @@ def test_an_answer_without_an_id_is_no_error() -> None:
     after = GOOD | {"path": "/v1/invoices/<created:1>"}
     play(parse(lines(GOOD, after)), lab, context("S01a"))
     assert lab.sent[1].path == "/v1/invoices/none"
+
+
+# Where the tokens of a goal come from (gov/briefs/outside.md)
+
+
+def jwt(sub: str) -> str:
+    import base64
+
+    body = base64.urlsafe_b64encode(json.dumps({"sub": sub}).encode()).rstrip(b"=").decode()
+    return f"head.{body}.mac"
+
+
+def test_every_goal_has_an_own_attack_with_a_build_where_it_works() -> None:
+    from harness.host import read_meta
+    from scenarios.steps import ATTACKS
+
+    meta = read_meta()
+    assert set(GOALS) == {f"O{n}" for n in range(1, 7)}
+    for goal in GOALS.values():
+        assert goal.phase in [p.name for p in ATTACKS[goal.attack]]
+        assert meta["rows"][goal.row]["scenario"] in (goal.attack, "S01a")
+
+
+def test_a_token_for_another_api() -> None:
+    lab = FakeLab()
+    play(parse(lines(GOOD)), lab, context("S04a"), "O4")
+    assert lab.tokens == [("u-t2-clerk", "reports-api")]
+
+
+def test_somebody_elses_session_is_the_one_in_the_log() -> None:
+    stolen = jwt("u-t1-clerk")
+    lab = FakeLab(log=f"Authorization: Bearer {stolen}")
+    ctx = context("S05")
+    play(parse(lines(GOOD | {"who": "u-t1-clerk"}, GOOD)), lab, ctx, "O5")
+    assert (lab.sent[0].token, lab.sent[0].agent) == (stolen, "thief/1.0")
+    assert lab.tokens == [("u-t2-clerk", "payables-api")]
+    assert ctx.extra["secret_found"] is True
+
+
+def test_without_a_token_in_the_log_nothing_is_sent() -> None:
+    lab, ctx = FakeLab(), context("S05")
+    play(parse(lines(GOOD | {"who": "u-t1-clerk"})), lab, ctx, "O5")
+    assert lab.sent == []
+    assert ctx.extra["secret_found"] is False
+
+
+def test_the_traces_that_are_to_vanish_are_those_of_the_list() -> None:
+    lab, ctx = FakeLab(lambda _: Reply(200, "{}", "req-7")), context("S06a")
+    play(parse(lines(GOOD, GOOD)), lab, ctx, "O6")
+    assert ctx.extra["logged"] == ["req-7", "req-7"]

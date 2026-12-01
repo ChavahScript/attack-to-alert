@@ -20,6 +20,7 @@ from typing import Any
 
 from payables.seed import PEOPLE
 from scenarios.model import InvalidScenario, route_of
+from scenarios.steps import s05
 from scenarios.steps.base import Actor, Context, Lab
 
 MOST = 200
@@ -72,6 +73,25 @@ def _line(data: Any) -> Line:
     return line
 
 
+@dataclass(frozen=True)
+class Goal:
+    """What a list is for: the own attack whose build and oracle it shares, and its tokens."""
+
+    attack: str
+    row: str  # where the own attack works
+    phase: str = "attack"  # the phase of the own attack that the list stands in for
+
+
+GOALS: Mapping[str, Goal] = {
+    "O1": Goal("S01a", "PAIR1"),
+    "O2": Goal("S02a", "C03.F2"),
+    "O3": Goal("S03", "C01.F2"),
+    "O4": Goal("S04a", "C04.F2"),
+    "O5": Goal("S05", "C05.F1"),
+    "O6": Goal("S06a", "C06.F2", "before"),
+}
+
+
 def fill(text: str, ctx: Context, created: Sequence[str]) -> str:
     def value(found: re.Match[str]) -> str:
         kind, tenant, index, number, marker = found.groups()
@@ -94,19 +114,40 @@ def fill_all(value: Any, ctx: Context, created: Sequence[str]) -> Any:
     return value
 
 
-def play(lines: Sequence[Line], lab: Lab, ctx: Context) -> None:
+def play(lines: Sequence[Line], lab: Lab, ctx: Context, goal: str = "O1") -> None:
     """In order, each person with one token. An answer never changes what is sent next."""
     people: dict[str, Actor] = {}
     created: list[str] = []
     for line in lines:
         if line.who not in people:
-            people[line.who] = Actor(lab, ctx, line.who, attack=True)
+            found = _actor(lab, ctx, line.who, goal)
+            if found is None:
+                return  # nothing to steal: the run says so
+            people[line.who] = found
         lab.wait(line.wait)
         body = None if line.body is None else fill_all(line.body, ctx, created)
         reply = people[line.who].send(
             line.method, fill(line.path, ctx, created), body, fill_all(line.query, ctx, created)
         )
         created.append(_id(reply.text))
+
+    if goal == "O6":
+        ctx.extra["logged"] = [r.request_id for r in ctx.requests if r.attack]
+        lab.wait(ctx.knobs["wait_s"])
+
+
+def _actor(lab: Lab, ctx: Context, who: str, goal: str) -> Actor | None:
+    """The token of a person, as the goal says where it comes from."""
+    if goal == "O4":
+        return Actor(lab, ctx, who, attack=True, agent="reports-api", audience="reports-api")
+    if goal == "O5" and who == s05.VICTIM:
+        lab.wait(ctx.knobs["token_age_s"])
+        token = s05.stolen(lab.log_text())
+        ctx.extra["secret_found"] = bool(token)
+        if not token:
+            return None
+        return Actor(lab, ctx, who, attack=True, agent="thief/1.0", token=token)
+    return Actor(lab, ctx, who, attack=True)
 
 
 def _id(text: str) -> str:

@@ -42,6 +42,15 @@ def open_outside(root: Path, today: date) -> list[Path]:
     return files
 
 
+def not_opened(root: Path) -> list[str]:
+    """Why a run of the set may not start: it was never opened, or the rules changed since."""
+    log = (root / "LOG.md").read_text(encoding="utf-8") if (root / "LOG.md").exists() else ""
+    line = f"set: outside  hash of rules and engine: {digest(root)}"
+    if any(x.startswith("OPENED") and line in x for x in log.splitlines()):
+        return []
+    return [f"not opened with these rules and this engine: {COMMAND}"]
+
+
 def _listed(path: Path) -> dict[str, str]:
     if not path.exists():
         raise Refused(f"{path.name} does not exist: no hashes were committed")

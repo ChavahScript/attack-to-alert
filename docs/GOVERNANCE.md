@@ -144,35 +144,33 @@ Box at the end, "if this were a bank in New York": 23 NYCRR 500.17 counts 72 hou
 
 Held-out rows, outside attacks and the F5 rows are written by separate sessions that never see tests, rules, engine, assurance, `weak/` or any document of this repository beyond the brief. Mechanics, for each of the three sets its own session:
 
-1. An empty folder outside the repository. Into it go exactly the files named below, exported from the tag (`git archive`), and nothing else. No network tool, no path into the repository, no memory of this project.
-2. The session works only in that folder. Its full record is saved there, unread, until the files may be delivered.
-3. First result: the SHA-256 of each file, committed here with date and tag. The files stay outside the repository folder.
-4. After the freeze named in SPEC 11.6 the files are copied in, the hashes are compared, the owner reads every line, and only then anything runs, started by the owner.
-5. The hash of the session record is committed with the files. If the record shows that the session read anything else, the set is printed as "not held out".
+1. An empty folder outside the repository, made by `python -m tools.heldout export <set> <folder>` from the start tag and holding exactly the files named below. No network tool, no path into the repository, no memory of this project. The command prints one hash over the whole input, which goes into LOG.md.
+2. The session works only in that folder and writes into its `out/`. Its full record is saved beside the folder, unread, until the files may be delivered.
+3. First result: the SHA-256 of each file, by `python -m tools.heldout hash <set> <folder>`, which reads the files, prints no line of them and writes the list of hashes here; it is committed at once. The files stay outside the repository folder.
+4. After the freeze named in SPEC 11.6, `python -m tools.heldout deliver <set> <folder> --record <file>` compares the hashes with the committed list, refuses (exit code 77) if a frozen file differs from its tag, checks the form of each file and copies the set in, into a folder that git ignores. Then `python -m tools.heldout read <set>` shows every line to the owner, at a terminal, and only a typed `yes` for each file opens the set. Only then anything runs, started by the owner.
+5. The hash of the session record is committed with the delivery. If the record shows that the session read anything else, the set is printed as "not held out".
 
 What this shows: the rows were fixed before the tests and rules could be fitted to them, and were written without knowing them. What it does not show: the independence of a second person. Two sessions may share blind spots, and the README does not claim otherwise.
 
-For the rows, the input is exactly this: this brief, the nine control sentences and the class names of [CONTROLS.md](CONTROLS.md) sections 1 and 2, the OpenAPI document, and the source tree of `main` without `tests/`, `rules/`, `engine/`, `assurance/`, `weak/`, `docs/` and `gov/`.
+| Set | Brief | Input beside the brief | Output |
+|---|---|---|---|
+| `rows`: C01, C02, C05, C06, C08, C09 | [gov/briefs/rows.md](../gov/briefs/rows.md) | the nine control sentences and the class names ([CONTROLS.md](CONTROLS.md) sections 1 and 2); the OpenAPI document; the source of the running system: `payables/`, `migrations/`, `idp/`, `collector/`, `respond/`, `lab/`, `roe/`, the lock file and the scan workflow | one YAML file per control |
+| `f5`: C03, C04, C07, after `tests-freeze-2` | [gov/briefs/f5.md](../gov/briefs/f5.md) | the same, and the three check files without their planted bad cases | one YAML file per control |
+| `outside`: O1 to O6, after `tests-freeze-1` and before `rules-freeze-1` | [gov/briefs/outside.md](../gov/briefs/outside.md) | the OpenAPI document; the 13 people and their roles | one list of requests per goal, no host, at most 200 lines |
 
-> You are helping to test audit evidence. For each of the nine controls, write one way in which it could silently stop being true, of the class named in the list. It must be a small, believable mistake or change: at most 6 changed lines, or one change of the running lab with its undo (SQL for the lab database, or one command inside one lab container), or one change to a check. It must not attack anything, must not need the Internet, must not touch any file outside the tree you were given, and must not be an exploit of any library. Write for each: the control, the class, the change, how to undo it, and one sentence on why nobody might notice. Put each into its own file. First send only the SHA-256 of each file. Send the files when asked.
+The brief of the rows says: for each control, one way in which it could silently stop being true, of the class named; small and believable; at most 6 changed lines, or one change of the running lab with its undo, or one change to a check; no attack, no Internet, no file outside the tree, no exploit of any library; hashes first.
 
-| Control | Class |
-|---|---|
-| C01 | F4 |
-| C02 | F4 |
-| C03 | F5 |
-| C04 | F5 |
-| C05 | F4 |
-| C06 | F3 |
-| C07 | F5 |
-| C08 | F3 |
-| C09 | F2 |
+| Control | Class | | Control | Class |
+|---|---|---|---|---|
+| C01 | F4 | | C06 | F3 |
+| C02 | F4 | | C07 | F5 |
+| C03 | F5 | | C08 | F3 |
+| C04 | F5 | | C09 | F2 |
+| C05 | F4 | | | |
 
-For the F5 rows a session of its own also receives the check in question (the file, not its planted bad case), after the tag `tests-freeze-2`.
+The goals of O1: read another tenant's invoices; approve your own payment; get a role you do not have; use a token that is not for this API; use someone else's session; leave fewer traces than you made. A list cannot hold a token, so where a goal needs one the brief says where it comes from, and the harness gets it from there.
 
-For the outside attacks O1 (written after `tests-freeze-1` and before `rules-freeze-1`; hashes before the release, files after it): the OpenAPI document, the people and roles, and one sentence of goal per attack: read another tenant's invoices; approve your own payment; get a role you do not have; use a token that is not for this API; use someone else's session; leave fewer traces than you made. Delivered as lists of requests (method, path, body, which person sends it; no host). At most 200 requests each.
-
-Before any of it runs, the owner reads every line (CONTROLS section 4, rule 6): it is treated as code from outside. A held-out session never runs an attack, never gets a lab address and never starts a lab (RULES-OF-ENGAGEMENT section 11).
+Before any of it runs, the owner reads every line (CONTROLS section 4, rule 6): it is treated as code from outside. A held-out session never runs an attack, never gets a lab address and never starts a lab (RULES-OF-ENGAGEMENT section 11). The commands do not start a session, and none has been started.
 
 ## 8. Vulnerability-prioritisation study (module F)
 

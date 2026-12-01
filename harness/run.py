@@ -12,12 +12,14 @@ import secrets
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from evalkit.opening import not_opened
 from evalkit.score import LEVELS, first_hit, hit, start
 from harness.gate import refuse_unless_owner
+from harness.heldout import REFUSED, why_closed
 from harness.host import (
     ROOT,
     Host,
@@ -28,10 +30,12 @@ from harness.host import (
     read_meta,
 )
 from scenarios.model import split_attack
+from scenarios.outside import GOALS
 from scenarios.steps import ATTACKS, PEOPLE, TWINS
 
 WARM_UP, AFTER_END, PROBE_WAIT = 120, 90, 330
 RESULTS = ROOT / "results" / "rows"
+OUTSIDE = ROOT / "data" / "outside"
 CHECKS = ROOT / "assurance" / "collect.py"
 CATALOG = (
     "psql", "-U", "postgres", "-d", "payables", "-At", "-c",
@@ -58,6 +62,7 @@ class Spec:
     controls: tuple[str, ...] = ()  # whose checks run against this build
     without_code: bool = False
     drawn: bool = False
+    outside: str = ""  # O1 to O6: that list in place of the own attack's requests
 
     @property
     def weak(self) -> bool:
@@ -172,6 +177,9 @@ class Run:
         host, spec = self.host, self.spec
         self._phase_now("open", PEOPLE)
         marker = host.record(spec.run)["marker"]
+        if spec.outside:
+            text = (OUTSIDE / f"{spec.outside}.jsonl").read_text(encoding="utf-8")
+            host.put(spec.run, "outside.jsonl", text)
         self._witness("before", {"marker": marker})
         plan = (TWINS if spec.kind == LOOKALIKE else ATTACKS)[spec.attack]
         for number, part in enumerate(plan):
@@ -223,7 +231,8 @@ class Run:
 
     def _command(self, name: str) -> Sequence[str]:
         spec = self.spec
-        drawn = ("--drawn",) if spec.drawn else ()
+        drawn = [*(["--drawn"] if spec.drawn else [])]
+        drawn += ["--outside", spec.outside] if spec.outside else []
         return python("harness.attack", "--attack", spec.attack, "--phase", name,
                       "--run", spec.run, "--seed", str(spec.seed), *drawn)  # fmt: skip
 
@@ -352,7 +361,8 @@ class Run:
         return {
             "run": spec.run, "row": spec.row, "control": spec.control, "kind": spec.kind,
             "build": spec.build_name, "scenario": spec.attack, "seed": spec.seed,
-            "outcome": outcome, "blocked_by": truth["blocked_by"],
+            "outside": spec.outside, "drawn": spec.drawn, "outcome": outcome,
+            "blocked_by": truth["blocked_by"],
             "tenants": len(truth["tenants_reached"]), "rows": truth["rows_reached"],
             "alert_s": seconds, "rule": found["rule_id"] if found else None,
             "wrong_alerts": len(wrong),
@@ -378,17 +388,25 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--row", default="", help="empty: main")
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--kind", choices=(OFF, TWIN, LOOKALIKE), default="")
+    parser.add_argument("--outside", choices=tuple(GOALS), default="", help="a list of the set O1")
     args = parser.parse_args(argv)
     meta = read_meta()
+    if args.outside:
+        goal = GOALS[args.outside]
+        args.scenario, args.row = goal.attack, "" if args.kind == TWIN else goal.row
     kind = args.kind or (OFF if args.row else TWIN)
     try:
         drawn = 21 <= args.seed <= 30
         spec = make_spec(meta, args.row, args.seed, kind, args.scenario, drawn)
+        spec = replace(spec, outside=args.outside, controls=() if args.outside else spec.controls)
         split_attack(spec.attack)
     except (KeyError, ValueError) as error:
         print(error, file=sys.stderr)
         return 2
     refuse_unless_owner(spec.action)
+    if args.outside and (problems := [*why_closed(ROOT, "outside"), *not_opened(ROOT)]):
+        print("\n".join(problems), file=sys.stderr)
+        return REFUSED
     if not database_ready():
         print("make dev-up first: the checks of a run need its database", file=sys.stderr)
         return 69
