@@ -172,9 +172,7 @@ def test_the_table_agrees_with_the_failure_modes() -> None:
     assert set(own) == set(ROWS) - {"PAIR1"}
     for row, mode in own.items():
         off, attack, red = TABLE[row]
-        # YAML 1.1 reads a bare `off` as false.
-        ways = mode.get("off", mode.get(False))
-        assert (" ".join(ways), mode["attack"] or "none", set(mode["red"])) == (
+        assert (" ".join(mode["off_way"]), mode["attack"] or "none", set(mode["red"])) == (
             off, attack, red,
         )  # fmt: skip
         assert (mode["control"], mode["class"]) == (ROWS[row]["control"], ROWS[row]["class"])
