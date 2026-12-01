@@ -1,0 +1,78 @@
+# Six risk statements (docs/GOVERNANCE.md sections 2 and 3). Levels are computed: blast is read from
+# run results, the inherent level is looked up, what is left is computed from status and blast (SPEC
+# 12.3). A field that holds a level is refused. An acceptance is typed and dated by the owner.
+risks:
+  - id: RK01
+    statement: >-
+      If a person with an account at one customer sends the identifier of another customer's
+      invoice, then because a route or a query does not compare tenants, invoices and bank details
+      of that customer are read or changed.
+    position: 1
+    position_reason: Any valid account is enough.
+    controls: [C01, C02]
+    blast_from: [S01a, S01b]
+    treatment: reduce
+    acceptance: null
+    owner_role: owner
+
+  - id: RK02
+    statement: >-
+      If a stolen, foreign or revoked token is presented to the API, then because the token or its
+      session is not checked, requests are carried out with the rights of the person named in it.
+    position: 1
+    position_reason: Such a token has to be held first.
+    controls: [C04, C08]
+    blast_from: [S04a, S04b, S05]
+    treatment: reduce
+    acceptance: null
+    owner_role: owner
+
+  - id: RK03
+    statement: >-
+      If one person holds both roles or finds a way around a state, then because the record of who
+      touched an invoice is incomplete or not compared, an invoice is approved by its own maker.
+    position: 1
+    position_reason: An account with two roles, or a weakness, is needed.
+    controls: [C03]
+    blast_from: [S02a, S02b]
+    treatment: reduce
+    acceptance: null
+    owner_role: owner
+
+  - id: RK04
+    statement: >-
+      If a person without administrator rights calls the role route, then because the route asks for
+      the wrong action or does not ask, that person holds administrator rights.
+    position: 1
+    position_reason: Any valid account is enough.
+    controls: [C01]
+    blast_from: [S03]
+    treatment: reduce
+    acceptance: null
+    owner_role: owner
+
+  - id: RK05
+    statement: >-
+      If someone on the application host or in its database deletes or withholds audit events, then
+      because no copy outside and no alert notices, the audit trail does not show the attack.
+    position: 0
+    position_reason: The application host or its database password is needed.
+    controls: [C05, C06, C07]
+    blast_from: [S06a, S06b]
+    treatment: reduce
+    acceptance: null
+    owner_role: owner
+
+  - id: RK06
+    statement: >-
+      If a component with a known vulnerability is in a locked dependency or an image, then because
+      nobody scanned it or decided on the finding, the API runs that component in front of every
+      caller.
+    position: 2
+    position_reason: Anyone who reaches the API reaches its components.
+    controls: [C09]
+    blast_from: []
+    blast_note: Not measured, because no exploit for a third-party product is written here. The cautious cell (blast 2) is used, and nothing lowers it.
+    treatment: accept
+    acceptance: null
+    owner_role: owner

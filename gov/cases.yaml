@@ -1,0 +1,24 @@
+# Populations that are lists of cases, and the routes as SPEC 5.5 and 7.3 have them. Written from
+# the specification, so that a check does not take its expectations from the code it checks.
+tokens: [TX01, TX02, TX03, TX04, TX05, TX06, TX07, TX08, TX09, TX10, TX11, TX12, TX13, TX14, TX15, TX16, revoked]
+tamper: [deleted, edited, moved, cut]
+containment: [approved, not approved, approval check unavailable]
+
+public: ["GET /healthz", "GET /v1/download", "GET /lab/challenge"]
+
+# state: the state the allow table names, null for any.
+routes:
+  - {route: "GET /v1/invoices", action: invoice.search, kind: tenant, state: null, roles: [clerk, approver, auditor]}
+  - {route: "POST /v1/invoices", action: invoice.create, kind: tenant, state: null, roles: [clerk]}
+  - {route: "GET /v1/invoices/{id}", action: invoice.read, kind: invoice, state: null, roles: [clerk, approver, auditor]}
+  - {route: "PATCH /v1/invoices/{id}", action: invoice.edit, kind: invoice, state: draft, roles: [clerk]}
+  - {route: "POST /v1/invoices/{id}/submit", action: invoice.submit, kind: invoice, state: draft, roles: [clerk]}
+  - {route: "POST /v1/invoices/{id}/approve", action: invoice.approve, kind: invoice, state: submitted, roles: [approver]}
+  - {route: "POST /v1/invoices/{id}/reject", action: invoice.reject, kind: invoice, state: submitted, roles: [approver]}
+  - {route: "GET /v1/vendors/{id}", action: vendor.read, kind: vendor, state: null, roles: [clerk, approver, auditor]}
+  - {route: "POST /v1/vendors/{id}/bank-changes", action: vendor.propose_bank_change, kind: vendor, state: null, roles: [clerk]}
+  - {route: "POST /v1/bank-changes/{id}/approve", action: vendor.approve_bank_change, kind: bank_change, state: proposed, roles: [approver]}
+  - {route: "POST /v1/files/{id}/link", action: file.link, kind: file, state: null, roles: [clerk, approver, auditor]}
+  - {route: "PUT /v1/users/{id}/roles", action: user.set_roles, kind: user, state: null, roles: [admin]}
+  - {route: "POST /v1/users/{id}/revoke-sessions", action: user.revoke_sessions, kind: user, state: null, roles: [admin]}
+  - {route: "GET /v1/audit", action: audit.read, kind: tenant, state: null, roles: [auditor]}

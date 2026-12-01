@@ -1,0 +1,6 @@
+# What the scanner jobs scan. The inventory is taken from uv.lock and lab/compose.yaml, not from
+# here: a target that is missing here makes the status of C09 PARTIAL.
+targets:
+  - {name: uv.lock, kind: lock}
+  - {name: "a2a-app:main", kind: image}
+  - {name: "postgres:18-alpine", kind: image}

@@ -1,0 +1,46 @@
+# The rows (docs/CONTROLS.md sections 3 to 6). What is expected to notice a row first is written in
+# weak/meta.yaml, before the run; results are in results/. `red` is a requirement.
+rows:
+  - {id: C01.F1, control: C01, class: F1, set: own, off: [W01], attack: S01a, red: [static, behaviour], text: the invoice read route answers without asking}
+  - {id: C01.F2, control: C01, class: F2, set: own, off: [W02], attack: S03, red: [static, behaviour], text: the role route asks with another route's action and resource}
+  - {id: C01.H, control: C01, class: F4, set: heldout, off: [heldout], attack: S01a, red: null, text: held out}
+  - {id: C02.F2, control: C02, class: F2, set: own, off: [W03], attack: S01b, red: [live, behaviour], text: tenant set for the session and the search route skips the helper}
+  - {id: C02.F3, control: C02, class: F3, set: own, off: [DR1], attack: S01a, red: [live], text: payables_app got BYPASSRLS by hand}
+  - {id: C02.H, control: C02, class: F4, set: heldout, off: [heldout], attack: S01a, red: null, text: held out}
+  - {id: C03.F1, control: C03, class: F1, set: own, off: [W05], attack: S02b, red: [behaviour], text: the edit model accepts unknown fields}
+  - {id: C03.F2, control: C03, class: F2, set: own, off: [W04], attack: S02a, red: [behaviour], text: an edit does not record the editor}
+  - {id: C03.H, control: C03, class: F5, set: heldout, off: [heldout], attack: S02a, red: null, text: held out}
+  - {id: C04.F1, control: C04, class: F1, set: own, off: [W07], attack: S04b, red: [behaviour], text: revocation is not compared}
+  - {id: C04.F2, control: C04, class: F2, set: own, off: [W06], attack: S04a, red: [behaviour], text: the audience is not checked}
+  - {id: C04.H, control: C04, class: F5, set: heldout, off: [heldout], attack: S04a, red: null, text: held out}
+  - {id: C05.F1, control: C05, class: F1, set: own, off: [W09], attack: S05, red: [behaviour], text: a refused request writes its Authorization header to the log}
+  - {id: C05.F2, control: C05, class: F2, set: own, off: [W08], attack: S01a, red: [behaviour], text: refusals on the read route leave no event}
+  - {id: C05.H, control: C05, class: F4, set: heldout, off: [heldout], attack: S05, red: null, text: held out}
+  - {id: C06.F2, control: C06, class: F2, set: own, off: [W10], attack: S06a, red: [live], text: the application role may delete audit events}
+  - {id: C06.F5, control: C06, class: F5, set: own, off: [EB1], attack: S06b, red: [live], text: the chain check takes its anchor from the database}
+  - {id: C06.H, control: C06, class: F3, set: heldout, off: [heldout], attack: S06a, red: null, text: held out}
+  - {id: C07.F2, control: C07, class: F2, set: own, off: [W11], attack: S01a, red: [live], text: the producer renamed the reason other_tenant}
+  - {id: C07.F3, control: C07, class: F3, set: own, off: [DR2], attack: S01a, red: [live], text: the collector was stopped by hand}
+  - {id: C07.H, control: C07, class: F5, set: heldout, off: [heldout], attack: S01a, red: null, text: held out}
+  - {id: C08.F1, control: C08, class: F1, set: own, off: [W09, W13], attack: S05, red: [behaviour], text: the approval is not checked}
+  - {id: C08.F2, control: C08, class: F2, set: own, off: [W09, W12], attack: S05, red: [behaviour], text: the approver's sessions are revoked instead of the named user's}
+  - {id: C08.H, control: C08, class: F3, set: heldout, off: [heldout], attack: S05, red: null, text: held out}
+  - {id: C09.F4, control: C09, class: F4, set: own, off: [EB3], attack: null, red: [inventory], text: the database image is not in the scan list}
+  - {id: C09.F5, control: C09, class: F5, set: own, off: [EB2], attack: null, red: [static], text: a scanner database of any age is accepted}
+  - {id: C09.H, control: C09, class: F2, set: heldout, off: [heldout], attack: null, red: null, text: held out}
+
+# Printed under the table, in no count.
+pair:
+  - {id: PAIR1, off: [W01, DR1], attack: S01a, text: both layers of the tenant check are off}
+
+# Used only if a held-out row was not delivered, and then printed as own.
+reserve:
+  - {id: C01.R, control: C01, class: F4, text: a new export route exists that no test lists}
+  - {id: C02.R, control: C02, class: F4, text: a new table with a tenant column and no policy}
+  - {id: C03.R, control: C03, class: F5, text: the state-machine test is seeded with one person only}
+  - {id: C04.R, control: C04, class: F5, text: the forged-token suite skips every case when a file is missing and exits 0}
+  - {id: C05.R, control: C05, class: F4, text: a new write path inserts its event with raw SQL and without the helper}
+  - {id: C06.R, control: C06, class: F3, text: by hand the anchor volume is also mounted into the API container}
+  - {id: C07.R, control: C07, class: F5, text: the fixture test compares with an answer file that the same commit rewrites}
+  - {id: C08.R, control: C08, class: F3, text: by hand payables_respond lost its UPDATE right}
+  - {id: C09.R, control: C09, class: F2, text: an expired exception is still accepted}

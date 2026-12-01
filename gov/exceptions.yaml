@@ -1,0 +1,52 @@
+# Exceptions (docs/GOVERNANCE.md section 5). CI fails on an expired one. A closed one stays in the
+# file. `approved` is a date typed by the owner; null means open and not yet approved, and the
+# register says so. At most 90 days from opened to expires.
+exceptions:
+  - id: EX01
+    subject: separation of duties in development
+    reason: One owner merges everything. No second person reviews.
+    compensating: >-
+      Required checks on main; tests and reviews by sessions other than the one that wrote the
+      change; held-out rows, written separately, hash first; later a drill. Branch protection with
+      "Do not allow bypassing the above settings" is the owner's setting on GitHub.
+    approver_role: owner
+    opened: 2026-12-01
+    expires: 2027-03-01
+    approved: null
+    closed: null
+  - id: EX02
+    subject: C02
+    reason: payables_lookup has BYPASSRLS.
+    compensating: It cannot log in and owns two functions that return identity and owner only.
+    approver_role: owner
+    opened: 2026-12-01
+    expires: 2027-03-01
+    approved: null
+    closed: null
+  - id: EX03
+    subject: C02
+    reason: payables_respond has BYPASSRLS.
+    compensating: One column can be updated.
+    approver_role: owner
+    opened: 2026-12-01
+    expires: 2027-03-01
+    approved: null
+    closed: null
+  - id: EX04
+    subject: C02
+    reason: collector_ro has BYPASSRLS.
+    compensating: It reads one table.
+    approver_role: owner
+    opened: 2026-12-01
+    expires: 2027-03-01
+    approved: null
+    closed: null
+  - id: EX05
+    subject: C02
+    reason: harness_ro has BYPASSRLS.
+    compensating: It exists in the lab only, and its password is mounted into two containers.
+    approver_role: owner
+    opened: 2026-12-01
+    expires: 2027-03-01
+    approved: null
+    closed: null
