@@ -54,11 +54,6 @@ def test_t1_15_rotation(api: Api) -> None:
     assert status(api, new) == 200
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="T1.15 (old valid until it ends): a signing key that is older than 600 s is dropped "
-    "from the key set at the rotation, although a token it signed a second ago is still valid",
-)
 def test_t1_15_a_key_that_signed_for_a_long_time_is_still_served_after_the_rotation() -> None:
     import json
 

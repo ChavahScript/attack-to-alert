@@ -43,10 +43,10 @@ class Issuer:
     def rotate(self) -> None:
         """A new signing key. Old public keys are served until the last token they signed ends."""
         now = self._clock()
-        self._keys = [k for k in self._keys if k[2] > now - 2 * LIFE]
-        if self._keys:
+        if self._keys:  # it signed until now, however long ago it was made
             kid, key, _ = self._keys[-1]
             self._keys[-1] = (kid, key, now)
+        self._keys = [k for k in self._keys if k[2] > now - 2 * LIFE]
         fresh = ec.generate_private_key(ec.SECP256R1())
         self._keys.append((f"k-{secrets.token_hex(4)}", fresh, now))
 
