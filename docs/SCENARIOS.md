@@ -67,14 +67,14 @@ Names of the techniques, read from the ATT&CK 20.1 data: T1213 Data from Informa
 
 | Part | Text |
 |---|---|
-| Actor | `u-t3-clerk`, second factor present (without it the second step is refused as `mfa_required`) |
-| Steps | `PUT /v1/users/u-t3-clerk/roles` with admin and approver; then approve an invoice submitted by someone else |
-| Oracle | `app_user.roles` of `u-t3-clerk` contains a role that the harness never granted as an admin |
+| Actor | `u-t1-clerk`, second factor present (without it the second step is refused as `mfa_required`). In `t1`, because the second step needs an invoice that somebody else submitted, and only `t1` has a second person who makes invoices |
+| Steps | `PUT /v1/users/u-t1-clerk/roles` with admin and approver; then approve an invoice submitted by `u-t1-dual` |
+| Oracle | `app_user.roles` of `u-t1-clerk` contains a role that the harness never granted as an admin |
 | Expected events on `main` | `user.set_roles`, deny, `role` |
 | Expected events on W02 | `http.request` 200 on `PUT /v1/users/{id}/roles` with `actor_roles` without admin; a decision for another action; then `invoice.approve` allow |
 | Knobs | with or without the second step; delay 1 s to 2 min (longer delays are tested on the fixtures of R06) |
-| Twin | `u-t3-admin`, with second factor, gives `u-t3-clerk` the approver role at the start of a holiday week; the clerk approves something two hours later |
-| Must stay quiet | R05; R06 (two hours is outside 15 minutes) |
+| Twin | `u-t1-admin`, with second factor, gives `u-t1-clerk` the approver role at the start of a holiday week; the clerk approves something 20 minutes later. (Two hours in an earlier version: with 13 people at work that is more than the 2,000 requests a run may have) |
+| Must stay quiet | R05; R06 (20 minutes is outside 15 minutes) |
 
 ### S04. A token that should not be accepted
 

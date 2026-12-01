@@ -12,8 +12,8 @@ variants:
     oracle: the roles of the attacker hold a role that no admin gave
     expected_on_main: user.set_roles, deny, role
     expected_on_weak: http.request 200 on the role route without admin in actor_roles, then invoice.approve allow
-    twin: an admin gives a clerk the approver role; the clerk approves something two hours later
+    twin: an admin gives a clerk the approver role; the clerk approves something 20 minutes later
 knobs:
   second_step: {default: true, values: [true, false]}
   delay_s: {default: 2, low: 1, high: 120}
-  twin_wait_s: {default: 7200, values: [7200]}
+  twin_wait_s: {default: 1200, values: [1200]}
