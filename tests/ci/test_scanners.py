@@ -1,7 +1,7 @@
 """T5.01, T5.02, T5.06: each scanner's output read, planted and empty (TESTING 7).
 
 `recorded/` holds outputs of the pinned versions: semgrep, pip-audit, zizmor and gitleaks as they
-printed them on 2026-12-01, shortened; osv-scanner and grype written by hand in their documented
+printed them on 2026-12-01, shortened; osv-scanner and grype made in their documented
 form. The jobs run the same planted and empty targets through the real tools (`self-test`).
 """
 
