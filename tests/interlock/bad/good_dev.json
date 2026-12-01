@@ -1,0 +1,93 @@
+{
+ "config": {
+  "name": "a2a-dev",
+  "networks": {
+   "dev": {
+    "name": "a2a-dev_dev"
+   }
+  },
+  "services": {
+   "api": {
+    "build": {
+     "args": {
+      "A2A_BUILD": "main"
+     },
+     "context": "/srv/attack-to-alert",
+     "dockerfile": "lab/Dockerfile",
+     "labels": {
+      "a2a.build": "main"
+     }
+    },
+    "cap_drop": [
+     "ALL"
+    ],
+    "command": [
+     "payables.main"
+    ],
+    "image": "a2a-app:main",
+    "labels": {
+     "a2a.project": "a2a-dev"
+    },
+    "networks": {
+     "dev": null
+    },
+    "ports": [
+     {
+      "host_ip": "127.0.0.1",
+      "mode": "ingress",
+      "protocol": "tcp",
+      "published": "8000",
+      "target": 8000
+     }
+    ],
+    "profiles": [
+     "dev"
+    ],
+    "read_only": true,
+    "restart": "no",
+    "volumes": [
+     {
+      "source": "/srv/attack-to-alert/lab/run/dev/box/api",
+      "target": "/app/lab/run",
+      "type": "bind"
+     }
+    ]
+   },
+   "db": {
+    "cap_drop": [
+     "ALL"
+    ],
+    "image": "postgres:18-alpine",
+    "labels": {
+     "a2a.project": "a2a-dev"
+    },
+    "networks": {
+     "dev": null
+    },
+    "ports": [
+     {
+      "host_ip": "127.0.0.1",
+      "mode": "ingress",
+      "protocol": "tcp",
+      "published": "5434",
+      "target": 5432
+     }
+    ],
+    "profiles": [
+     "dev"
+    ],
+    "read_only": true,
+    "restart": "no",
+    "volumes": [
+     {
+      "source": "/srv/attack-to-alert/lab/run/dev/box/api",
+      "target": "/app/lab/run",
+      "type": "bind"
+     }
+    ]
+   }
+  },
+  "volumes": {}
+ },
+ "profile": "dev"
+}

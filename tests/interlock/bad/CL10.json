@@ -1,0 +1,128 @@
+{
+ "config": {
+  "name": "a2a",
+  "networks": {
+   "lab": {
+    "driver": "bridge",
+    "driver_opts": {
+     "com.docker.network.bridge.gateway_mode_ipv4": "isolated",
+     "com.docker.network.bridge.gateway_mode_ipv6": "isolated"
+    },
+    "internal": true,
+    "ipam": {
+     "config": [
+      {
+       "subnet": "172.30.77.0/24"
+      }
+     ]
+    },
+    "labels": {
+     "a2a.project": "a2a"
+    },
+    "name": "a2a_lab"
+   }
+  },
+  "services": {
+   "api": {
+    "cap_drop": [
+     "ALL"
+    ],
+    "command": [
+     "payables.main"
+    ],
+    "entrypoint": null,
+    "environment": {
+     "A2A_DB_HOST": "db"
+    },
+    "image": "a2a-app:main",
+    "labels": {
+     "a2a.project": "a2a"
+    },
+    "networks": {
+     "lab": {
+      "ipv4_address": "172.30.77.10"
+     }
+    },
+    "profiles": [
+     "lab"
+    ],
+    "read_only": true,
+    "restart": "unless-stopped",
+    "security_opt": [
+     "no-new-privileges:true"
+    ],
+    "tmpfs": [
+     "/tmp"
+    ],
+    "user": "10001:10001",
+    "volumes": [
+     {
+      "read_only": true,
+      "source": "/srv/attack-to-alert/lab/run/box/api",
+      "target": "/app/lab/run",
+      "type": "bind"
+     },
+     {
+      "source": "/srv/attack-to-alert/lab/run/log",
+      "target": "/app/lab/run/log",
+      "type": "bind"
+     }
+    ]
+   },
+   "db": {
+    "cap_drop": [
+     "ALL"
+    ],
+    "command": null,
+    "entrypoint": null,
+    "environment": {
+     "POSTGRES_DB": "payables"
+    },
+    "image": "postgres:18-alpine",
+    "labels": {
+     "a2a.project": "a2a"
+    },
+    "networks": {
+     "lab": {
+      "ipv4_address": "172.30.77.12"
+     }
+    },
+    "profiles": [
+     "lab"
+    ],
+    "read_only": true,
+    "restart": "no",
+    "security_opt": [
+     "no-new-privileges:true"
+    ],
+    "tmpfs": [
+     "/tmp",
+     "/run/postgresql:uid=70,gid=70"
+    ],
+    "user": "70:70",
+    "volumes": [
+     {
+      "source": "db",
+      "target": "/var/lib/postgresql",
+      "type": "volume"
+     },
+     {
+      "read_only": true,
+      "source": "/srv/attack-to-alert/lab/run/box/db",
+      "target": "/run/a2a",
+      "type": "bind"
+     }
+    ]
+   }
+  },
+  "volumes": {
+   "db": {
+    "labels": {
+     "a2a.project": "a2a"
+    },
+    "name": "a2a_db"
+   }
+  }
+ },
+ "profile": "lab"
+}
