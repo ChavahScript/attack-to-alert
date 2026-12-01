@@ -5,21 +5,17 @@ Times are written in seconds, as in the tables, and handed out in milliseconds.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
-import yaml
-
 from engine.oracle import Event
+from evalkit.streams import ABSENT, COUNTED, STEPS, UNRELATED, rule_text
 from payables.events import event_uid, make_event
 
 S = 1_000
 BASE = 1_806_278_400  # SPEC 1.1: time zero of the examples, in seconds
 
-# What each side of a rule looks for. An unrelated event matches none of them.
-COUNTED, ABSENT, UNRELATED = "invoice.read", "invoice.search", "vendor.read"
-STEPS = ("invoice.create", "invoice.edit", "invoice.submit", "invoice.approve")
 ROUTE = "GET /v1/invoices/{id}"
 
 
@@ -60,65 +56,6 @@ def events(arrivals: Iterable[Arrival], offset: int = 0) -> list[Event]:
         fields["logged_time"] = (taken + offset) * S
         out.append(Event(fields["uid"], a.log, fields["time"], fields["logged_time"], fields))
     return out
-
-
-def rule_text(
-    kind: str,
-    window: int = 60,
-    threshold: int = 5,
-    *,
-    group_by: Sequence[str] = ("actor_uid",),
-    steps: int = 2,
-    report_by: Sequence[str] = (),
-    service: str | None = "api",
-    value_field: str = "client",
-    **top: Any,
-) -> str:
-    """A rule file in the form of SPEC 10.1."""
-    source = {"product": "payables"} | ({"service": service} if service else {})
-
-    def step(name: str, activity: str) -> dict[str, Any]:
-        chosen = {"use": {"activity_name": activity}, "condition": "use"}
-        return {"title": name, "name": name, "logsource": source, "detection": chosen}
-
-    outer: dict[str, Any] = {
-        "title": "Test rule",
-        "name": "test_rule",
-        "status": "test",
-        "description": "A rule of the test suite.",
-        "author": "Attack-to-Alert",
-        "license": "MIT",
-        "level": "medium",
-        **top,
-    }
-    if kind == "single":
-        inner = []
-        outer |= {"logsource": source, "detection": step("", COUNTED)["detection"]}
-    elif kind.startswith("absent"):
-        inner = [step("present_side", COUNTED), step("absent_side", ABSENT)]
-        outer["x-absence"] = {
-            "mode": kind.removeprefix("absent_"),
-            "event": "present_side",
-            "absent": "absent_side",
-            "group-by": list(group_by),
-            "timespan": f"{window}s",
-        } | ({"report-by": list(report_by)} if report_by else {})
-    else:
-        names = [f"step_{i + 1}" for i in range(steps)] if kind == "temporal_ordered" else ["hit"]
-        shown = STEPS if kind == "temporal_ordered" else (COUNTED,)
-        inner = [step(n, a) for n, a in zip(names, shown, strict=False)]
-        outer["correlation"] = {
-            "type": kind,
-            "rules": names,
-            "group-by": list(group_by),
-            "timespan": f"{window}s",
-        }
-        if kind != "temporal_ordered":
-            wanted = {"gte": threshold}
-            if kind == "value_count":
-                wanted["field"] = value_field
-            outer["correlation"]["condition"] = wanted
-    return yaml.safe_dump_all([*inner, outer], sort_keys=False)
 
 
 def hits(*times: int) -> list[Arrival]:
