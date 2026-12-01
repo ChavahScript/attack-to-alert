@@ -1,0 +1,14 @@
+diff --git a/assurance/checks/c06.py b/assurance/checks/c06.py
+index d361b9d..a5b2327 100644
+--- a/assurance/checks/c06.py
++++ b/assurance/checks/c06.py
+@@ -16,7 +16,8 @@ def outside_anchors(subject: dict[str, Any]) -> list[Any]:
+     """The anchors the collector kept in its own file. Never anything from the database."""
+     from collector.chain import Point
+ 
+-    return [Point(int(p["sequence"]), str(p["hash"])) for p in subject["anchors"]]
++    kept = [subject["head"]] if "head" in subject else subject["anchors"]
++    return [Point(int(p["sequence"]), str(p["hash"])) for p in kept]
+ 
+ 
+ def found(subject: dict[str, Any]) -> list[str]:

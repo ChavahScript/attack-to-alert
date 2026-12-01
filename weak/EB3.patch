@@ -1,0 +1,9 @@
+diff --git a/gov/scan-list.yaml b/gov/scan-list.yaml
+index 1e66310..937ab6f 100644
+--- a/gov/scan-list.yaml
++++ b/gov/scan-list.yaml
+@@ -3,4 +3,3 @@
+ targets:
+   - {name: uv.lock, kind: lock}
+   - {name: "a2a-app:main", kind: image}
+-  - {name: "postgres:18-alpine", kind: image}

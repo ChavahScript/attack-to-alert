@@ -182,7 +182,7 @@ patches:
     class: F5
     cwe: 354
     owasp: none
-    files: []
+    files: [assurance/checks/c06.py]
     killers: [T6.16]
     scenario: S06b
     names: [api]
@@ -193,7 +193,7 @@ patches:
     class: F5
     cwe: none
     owasp: none
-    files: []
+    files: [assurance/checks/c09.py]
     killers: [T6.14]
     scenario: none
     names: []
@@ -204,7 +204,7 @@ patches:
     class: F4
     cwe: none
     owasp: none
-    files: []
+    files: [gov/scan-list.yaml]
     killers: [T6.15]
     scenario: none
     names: ["postgres:18-alpine"]
