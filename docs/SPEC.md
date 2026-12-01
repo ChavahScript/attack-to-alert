@@ -1303,7 +1303,7 @@ If `match.py` and `cond.py` cannot be brought to pass T4.13 to T4.15, they are r
 The owner starts it, in their own terminal and inside the signed window (RULES-OF-ENGAGEMENT section 6).
 
 1. Build: `main`, or the row's weak build (4.1), or `main` for a drift row.
-2. Start the lab (a new lab id). Benign row traffic starts and goes on until step 7: each of the 13 people makes about two requests a minute, drawn by the seed from the list of DETECTION section 9 (`scenarios/benign-row.yaml`). Warm up 120 s.
+2. Start the lab (a new lab id). The containers' clock must be within 0.5 s of the machine's, or nothing is run: the time of a drift is read on one and the time of an alert on the other. Benign row traffic starts and goes on until step 7: each of the 13 people makes about two requests a minute, drawn by the seed from the list of DETECTION section 9 (`scenarios/benign-row.yaml`). Warm up 120 s.
 3. Apply the row's drift, if it has one. Take the truth snapshot (witness). `t_off` is the start of the traffic for a patch and the time of the command for a drift.
 4. Run the scenario's attack with this seed from `harness2`; every request passes the guard.
 5. Take the truth snapshot again; the oracle of the scenario decides (SCENARIOS).

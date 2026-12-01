@@ -237,6 +237,8 @@ class Rehearsal:
         if module == "roe.client":
             self.guard("http://api:8000/", options["--action"])
             return "allowed"
+        if module == "harness.clock":
+            return str(self.now)
         if module == "harness.attack":
             self._open(options)
             return ""

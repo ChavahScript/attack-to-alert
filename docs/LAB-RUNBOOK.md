@@ -246,6 +246,7 @@ Evidence of the fixed build for the register (20 minutes, offline, a clean tree)
 | `Refused: run_budget` in a run | more than 2,000 requests in one run | the run is void and repeated once; if again, say so in LOG.md |
 | `refused: stopped` | the kill file of an earlier `make stop` | `make lab-down`, then remove `lab/run/STOP` |
 | `the tree is not clean` | a weak image is built from a commit | commit or undo; `results/` and LOG.md may differ |
+| `the containers' clock is ... ms off` | the virtual machine's clock lags, usually after the Mac slept | restart Docker Desktop, `make dev-up`, again |
 | `make dev-up first` | the checks need the development database | `make dev-up` |
 | `make weak ROW=... first` | `make lab-up ROW=...` was typed without its image | `make weak ROW=...`, or use `make row` |
 | `a2a.weak` image build fails offline | a base image or a package is not in Docker's cache | Wi-Fi on, `make dev-up`, Wi-Fi off, again |

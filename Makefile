@@ -13,6 +13,7 @@ SEED ?=
 S    ?=
 SET  ?=
 SCORE ?=
+OUTSIDE ?=
 ENV  ?=
 ALERT ?=
 APPROVER ?= u-t1-admin
@@ -81,7 +82,8 @@ weak:
 	bash lab/weak.sh $(ROW)
 
 run:
-	$(PY) harness.run --scenario $(S) --row $(ROW) --seed $(SEED)
+	$(PY) harness.run $(if $(S),--scenario $(S),) $(if $(ROW),--row $(ROW),) \
+		$(if $(OUTSIDE),--outside $(OUTSIDE),) --seed $(SEED)
 
 row:
 	$(PY) harness.rows --row $(ROW) $(QUICK_FLAG) $(FINDINGS_FLAG)

@@ -321,6 +321,7 @@ class FakeHost:
     codes: list[str] = field(default_factory=list)
     catalog: str = "payables_app|f|f|t"
     people: FakeProcess = field(default_factory=FakeProcess)
+    skew: int = 0
 
     def script(self, name: str, *args: str) -> None:
         self.done.append(" ".join([name, *args]))
@@ -334,6 +335,8 @@ class FakeHost:
             self.catalog = "payables_app|f|t|t" if " BYPASSRLS" in line else "payables_app|f|f|t"
         if args[0] == "psql":
             return self.catalog
+        if "harness.clock" in args:
+            return f"{self.time_ms + self.skew}\n"
         if "harness.attack" in args:
             self.records = {
                 "marker": "RUNMARK-0123456789abcdef",
@@ -499,6 +502,19 @@ def test_the_checks_of_a_copy_see_what_the_lab_writes(tmp_path: Path) -> None:
     assert (tmp_path / "tree/lab/run/alerts/alerts.jsonl").read_text() == "{}\n"
     assert (tmp_path / "tree/lab/run/telemetry").is_dir()
     assert not (tmp_path / "tree/lab/run/secrets").exists()
+
+
+@pytest.mark.parametrize("skew, plays", [(500, True), (-500, True), (501, False), (-9000, False)])
+def test_a_run_needs_one_clock(skew: int, plays: bool) -> None:
+    host = FakeHost(truth(), skew=skew)
+    if plays:
+        assert one("C02.F3", host)["outcome"] == "blocked"
+        return
+    with pytest.raises(HostError) as refused:
+        one("C02.F3", host)
+    assert refused.value.code == 75
+    assert host.done[-1] == "lab_down.sh"
+    assert not any("harness.people" in d for d in host.done)
 
 
 def test_a_patch_is_where_its_entry_says(tmp_path: Path) -> None:

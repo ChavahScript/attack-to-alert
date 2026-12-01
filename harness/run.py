@@ -34,6 +34,7 @@ from scenarios.outside import GOALS
 from scenarios.steps import ATTACKS, PEOPLE, TWINS
 
 WARM_UP, AFTER_END, PROBE_WAIT = 120, 90, 330
+MOST_SKEW = 500  # ms
 RESULTS = ROOT / "results" / "rows"
 OUTSIDE = ROOT / "data" / "outside"
 CHECKS = ROOT / "assurance" / "collect.py"
@@ -155,6 +156,7 @@ class Run:
     def _play(self) -> dict[str, Any]:
         host, spec = self.host, self.spec
         self._guard("HEALTH")
+        self._same_clock()
         self.people = host.start(
             PEOPLE, *python("harness.people", "row", "--run", spec.run, "--seed", str(spec.seed))
         )
@@ -203,6 +205,16 @@ class Run:
             patches = [patch_file(self.meta, p) for p in spec.build]
             result["evidence"] = host.checks(spec.run, spec.controls, patches, RESULTS / spec.run)
         return result
+
+    def _same_clock(self) -> None:
+        """When a drift happened is read here, when an alert opened there. A virtual machine whose
+        clock lags after a sleep would make a right alert look early."""
+        before = self.host.now_ms()
+        there = int(self.host.inside(PEOPLE, *python("harness.clock")))
+        after = self.host.now_ms()
+        if not before - MOST_SKEW <= there <= after + MOST_SKEW:
+            off = there - after
+            raise HostError(f"the containers' clock is {off} ms off: restart Docker and", 75)
 
     def _stop_people(self) -> None:
         """Ends the benign traffic, once. Traffic that ended by itself makes the run void."""
