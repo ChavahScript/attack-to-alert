@@ -28,7 +28,7 @@ def main() -> int:
         print(f"exception {item} has expired")
     for problem in wrong:
         print(problem)
-    print(f"{len(now.statuses)} controls, {len(late)} expired exceptions, {len(wrong)} identifiers")
+    print(f"{len(now.statuses)} controls, {len(late)} expired exceptions, {len(wrong)} identifier problems")
     return 1 if late or wrong else 0
 
 

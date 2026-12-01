@@ -1,0 +1,17 @@
+weakness,cwe,own_tests,semgrep_stock,semgrep_own,codeql,schemathesis,commit
+W01,862,right reason,[X],right reason,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W02,863,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W03,653,right reason,[X],right reason,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W04,841,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W05,915,right reason,[X],right reason,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W06,287,right reason,[X],right reason,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W07,1464,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W08,778,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W09,532,right reason,[X],right reason,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W10,266,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W11,223,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W12,1464,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W13,862,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W14,89,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+W15,345,right reason,[X],missed,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
+findings on clean main,,,[X],0,[X],[X],ed84601d11497278a73894b32a26ff03843d3306
