@@ -1,0 +1,12 @@
+{
+ "matches": [],
+ "descriptor": {
+  "name": "grype",
+  "version": "0.122.1",
+  "db": {
+   "status": {
+    "built": "2027-03-28T04:00:00Z"
+   }
+  }
+ }
+}

@@ -3,6 +3,7 @@
     python -m assurance.scan fetch gitleaks syft     pinned binaries into $A2A_SCANNERS
     python -m assurance.scan self-test secrets       planted finding found, empty target refused
     python -m assurance.scan run secrets             findings/secrets.json
+    python -m assurance.scan none FILE               fails if the document holds a finding
 
 Static scanners only. Nothing here starts anything, talks to the lab or sends code anywhere: the
 tools that ask a service send package names and versions, the Semgrep registry only gets pack names.
@@ -52,7 +53,12 @@ def tool(name: str) -> str:
 def execute(
     command: Sequence[str], cwd: Path, codes: Sequence[int] = (0,)
 ) -> subprocess.CompletedProcess[str]:
-    environment = {**os.environ, "SEMGREP_SEND_METRICS": "off", "GRYPE_CHECK_FOR_APP_UPDATE": "0"}
+    environment = {
+        **os.environ,
+        "SEMGREP_SEND_METRICS": "off",
+        "GRYPE_CHECK_FOR_APP_UPDATE": "false",
+    }
+    environment["SYFT_CHECK_FOR_APP_UPDATE"] = "false"
     done = subprocess.run(
         command, cwd=cwd, capture_output=True, text=True, check=False, env=environment
     )
@@ -317,7 +323,7 @@ def gitleaks_test(_: Path) -> None:
         )
         (root / "settings.py").write_text(f'TOKEN = "{key}"\n')
         execute(["git", "add", "."], root)
-        identity = ["-c", "user.name=fixture", "-c", "user.email=fixture@users.noreply.github.com"]
+        identity = ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com"]
         execute(["git", *identity, "commit", "-q", "-m", "fixture"], root)
         if not gitleaks(root, 1).findings:
             raise AssertionError("the planted key was not found")
@@ -430,9 +436,18 @@ def fetch(names: Sequence[str], root: Path = ROOT) -> None:
         print(f"{name} {pin['version']} {digest}")
 
 
+def none(paths: Sequence[Path]) -> int:
+    """For the own rules, which block at once: 0 only if the documents hold no finding."""
+    found = [f for p in paths for f in findings.parse(p.read_text(encoding="utf-8")).findings]
+    for item in found:
+        print(f"{item.key} line {item.line}")
+    print(f"{len(found)} findings")
+    return 1 if found else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m assurance.scan")
-    parser.add_argument("what", choices=("fetch", "self-test", "run"))
+    parser.add_argument("what", choices=("fetch", "self-test", "run", "none"))
     parser.add_argument("names", nargs="+")
     parser.add_argument("--out", type=Path, default=Path("findings"))
     args = parser.parse_args(argv)
@@ -440,6 +455,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.what == "fetch":
             fetch(args.names)
             return 0
+        if args.what == "none":
+            return none([Path(name) for name in args.names])
         for name in args.names:
             job = JOBS[name]
             if args.what == "self-test":

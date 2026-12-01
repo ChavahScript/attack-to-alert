@@ -1,0 +1,10 @@
+[
+ {
+  "RuleID": "github-pat",
+  "File": "settings.py",
+  "StartLine": 1,
+  "Commit": "0dd671051cfd7704fa6e5cbbf91f63801ef8ed82",
+  "Secret": "REDACTED",
+  "Match": "REDACTED"
+ }
+]

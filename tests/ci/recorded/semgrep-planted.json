@@ -1,0 +1,120 @@
+{
+ "version": "1.187.0",
+ "errors": [],
+ "paths": {
+  "scanned": [
+   "payables/SG1_bad.py",
+   "payables/SG1_good.py",
+   "payables/SG2_bad.py",
+   "payables/SG2_good.py",
+   "payables/SG3_bad.py",
+   "payables/SG3_good.py",
+   "payables/SG4_bad.py",
+   "payables/SG4_good.py",
+   "payables/SG5_bad.py",
+   "payables/SG5_good.py",
+   "payables/SG6_bad.py",
+   "payables/SG6_good.py"
+  ]
+ },
+ "results": [
+  {
+   "check_id": "rules.semgrep.SG1",
+   "path": "payables/SG1_bad.py",
+   "start": {
+    "line": 4
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG1",
+   "path": "payables/SG1_bad.py",
+   "start": {
+    "line": 10
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG2",
+   "path": "payables/SG2_bad.py",
+   "start": {
+    "line": 7
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG2",
+   "path": "payables/SG2_bad.py",
+   "start": {
+    "line": 12
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG3",
+   "path": "payables/SG3_bad.py",
+   "start": {
+    "line": 7
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG3",
+   "path": "payables/SG3_bad.py",
+   "start": {
+    "line": 11
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG3",
+   "path": "payables/SG3_bad.py",
+   "start": {
+    "line": 14
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG4",
+   "path": "payables/SG4_bad.py",
+   "start": {
+    "line": 5
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG4",
+   "path": "payables/SG4_bad.py",
+   "start": {
+    "line": 9
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG5",
+   "path": "payables/SG5_bad.py",
+   "start": {
+    "line": 6
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG5",
+   "path": "payables/SG5_bad.py",
+   "start": {
+    "line": 11
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG6",
+   "path": "payables/SG6_bad.py",
+   "start": {
+    "line": 5
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG6",
+   "path": "payables/SG6_bad.py",
+   "start": {
+    "line": 6
+   }
+  },
+  {
+   "check_id": "rules.semgrep.SG6",
+   "path": "payables/SG6_bad.py",
+   "start": {
+    "line": 10
+   }
+  }
+ ]
+}

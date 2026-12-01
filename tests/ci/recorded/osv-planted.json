@@ -1,0 +1,32 @@
+{
+ "results": [
+  {
+   "source": {
+    "path": "uv.lock",
+    "type": "lockfile"
+   },
+   "packages": [
+    {
+     "package": {
+      "name": "pyjwt",
+      "version": "2.11.0",
+      "ecosystem": "PyPI"
+     },
+     "vulnerabilities": [
+      {
+       "id": "GHSA-fixture-0001",
+       "published": "2026-03-01T00:00:00Z"
+      }
+     ]
+    },
+    {
+     "package": {
+      "name": "anyio",
+      "version": "4.0.0",
+      "ecosystem": "PyPI"
+     }
+    }
+   ]
+  }
+ ]
+}
