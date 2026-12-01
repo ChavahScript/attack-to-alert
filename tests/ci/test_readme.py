@@ -80,3 +80,28 @@ def test_t7_06_words_of_the_documents(name: str) -> None:
 def test_t7_06_every_planted_word_is_found() -> None:
     for word in ("a penetration test", "our SIEM", "fully compliant", "beats RSigma", "zero trust"):
         assert WORDS.search(f"This is {word}.")
+
+
+def test_t7_04_the_quick_start_holds_commands_and_none_of_the_lab() -> None:
+    """The commands themselves are run by `python -m tools.fresh_clone`."""
+    from tools.fresh_clone import commands
+
+    found = commands(README)
+    assert found[0] == "make setup"
+    assert {"make test", "make dev-up", "make test-db", "make kill-matrix", "make dev-down"} <= {
+        part.strip() for line in found for part in line.split("&&")
+    }
+    targets = set(re.findall(r"^([a-z-]+):", (ROOT / "Makefile").read_text(), re.MULTILINE))
+    named = {
+        w.split()[1] for line in found for w in line.split("&&") if w.strip().startswith("make")
+    }
+    assert named <= targets
+    for block in ("make lab-up", "make rows"):
+        with pytest.raises(ValueError, match="a command of the lab"):
+            commands(f"## Quick start\n```sh\n{block}\n```\n")
+
+
+def test_every_command_of_the_makefile_has_a_module() -> None:
+    text = (ROOT / "Makefile").read_text(encoding="utf-8")
+    for module in re.findall(r"(?:\$\(PY\)|python -m) ([a-z_.]+)", text):
+        assert (ROOT / (module.replace(".", "/") + ".py")).exists(), module
