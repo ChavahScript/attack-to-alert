@@ -21,7 +21,7 @@ def identifiers(root: Path) -> list[str]:
     catalogs = verify_sources._catalogs(root, verify_sources.load(root))
     if catalogs.techniques is None:
         return ["the ATT&CK catalog is not here: make verify-sources fetches it"]
-    found = []
+    found: list[str] = []
     for path in sorted((root / "rules").rglob("*")):
         if path.is_file():
             name = path.relative_to(root).as_posix()

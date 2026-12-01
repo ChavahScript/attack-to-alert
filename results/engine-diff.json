@@ -1,0 +1,281 @@
+{
+ "versions": {
+  "RSigma": "0.28.0",
+  "pySigma": "pySigma 2.2.0, SQLite backend 2.3.0",
+  "date": "2026-12-01"
+ },
+ "in_order": {
+  "event_count": {
+   "streams": 1000,
+   "firing points": 3231,
+   "engine: differences": 0,
+   "RSigma: differences": 0,
+   "RSigma: alerts repeated at an earlier step": 0,
+   "SQLite: alerts repeated at an earlier step": 0,
+   "SQLite: differences in a group with a tie": 0,
+   "SQLite: other differences": 0
+  },
+  "value_count": {
+   "streams": 1000,
+   "firing points": 2511,
+   "engine: differences": 0,
+   "RSigma: differences": 0,
+   "RSigma: alerts repeated at an earlier step": 0,
+   "SQLite: alerts repeated at an earlier step": 0,
+   "SQLite: differences in a group with a tie": 0,
+   "SQLite: other differences": 0
+  },
+  "temporal_ordered": {
+   "streams": 1000,
+   "firing points": 743,
+   "engine: differences": 0,
+   "RSigma: differences": 0,
+   "RSigma: alerts repeated at an earlier step": 219,
+   "SQLite: alerts repeated at an earlier step": 126,
+   "SQLite: differences in a group with a tie": 196,
+   "SQLite: other differences": 0
+  }
+ },
+ "delivery": {
+  "in order: event_count": {
+   "streams": 1000,
+   "matches": 1539,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    85,
+    0
+   ],
+   "BL2 RSigma": [
+    0,
+    0
+   ]
+  },
+  "in order: value_count": {
+   "streams": 1000,
+   "matches": 1191,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    109,
+    0
+   ],
+   "BL2 RSigma": [
+    0,
+    0
+   ]
+  },
+  "in order: temporal_ordered": {
+   "streams": 1000,
+   "matches": 512,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    97,
+    0
+   ],
+   "BL2 RSigma": [
+    0,
+    0
+   ]
+  },
+  "1 s delay, random: event_count": {
+   "streams": 1000,
+   "matches": 1520,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    86,
+    0
+   ],
+   "BL2 RSigma": [
+    0,
+    0
+   ]
+  },
+  "1 s delay, random: value_count": {
+   "streams": 1000,
+   "matches": 1041,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    112,
+    0
+   ],
+   "BL2 RSigma": [
+    0,
+    0
+   ]
+  },
+  "1 s delay, random: temporal_ordered": {
+   "streams": 1000,
+   "matches": 457,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    89,
+    0
+   ],
+   "BL2 RSigma": [
+    0,
+    0
+   ]
+  },
+  "15 percent late by 60 to 300 s: event_count": {
+   "streams": 1000,
+   "matches": 1454,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    84,
+    0
+   ],
+   "BL1 time bins": [
+    107,
+    0
+   ],
+   "BL2 RSigma": [
+    38,
+    47
+   ]
+  },
+  "15 percent late by 60 to 300 s: value_count": {
+   "streams": 1000,
+   "matches": 1564,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    77,
+    0
+   ],
+   "BL1 time bins": [
+    89,
+    0
+   ],
+   "BL2 RSigma": [
+    43,
+    32
+   ]
+  },
+  "15 percent late by 60 to 300 s: temporal_ordered": {
+   "streams": 1000,
+   "matches": 506,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    43,
+    0
+   ],
+   "BL1 time bins": [
+    105,
+    0
+   ],
+   "BL2 RSigma": [
+    38,
+    16
+   ]
+  },
+  "worst order within the allowed lateness: event_count": {
+   "streams": 1000,
+   "matches": 1269,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    101,
+    0
+   ],
+   "BL2 RSigma": [
+    1,
+    13
+   ]
+  },
+  "worst order within the allowed lateness: value_count": {
+   "streams": 1000,
+   "matches": 1111,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    76,
+    0
+   ],
+   "BL2 RSigma": [
+    5,
+    3
+   ]
+  },
+  "worst order within the allowed lateness: temporal_ordered": {
+   "streams": 1000,
+   "matches": 371,
+   "engine": [
+    0,
+    0
+   ],
+   "engine before backfill": [
+    0,
+    0
+   ],
+   "BL1 time bins": [
+    67,
+    0
+   ],
+   "BL2 RSigma": [
+    31,
+    0
+   ]
+  }
+ }
+}

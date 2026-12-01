@@ -40,3 +40,24 @@ Each row with a test is asserted in `tests/engine/test_others.py`, so a release 
 ## Fixed time bins
 
 `evalkit/bins.py` (baseline BL1) is ours and holds what the rules do that pySigma's Splunk backend writes; no Splunk product was run. A minimal burst of length b is missed with probability b divided by the bin length (T4.23).
+
+## Counts
+
+`make engine-diff`, 1,000 streams for each kind and row, seeded, on Dec 1, 2026 (`results/engine-diff.json`). Synthetic streams of 1 to 14 events with ties, exact window lengths and windows of 5 to 300 s: the numbers show which kinds of delivery cost something, and are no rate for any real system. A match is an episode of the oracle; cells are missed, false. Bins are given the whole set, so delivery does not change what they miss.
+
+| Delivery: kind | Matches | engine | engine before backfill | BL1 time bins | BL2 RSigma |
+|---|---|---|---|---|---|
+| in order: event_count | 1539 | 0, 0 | 0, 0 | 85, 0 | 0, 0 |
+| in order: value_count | 1191 | 0, 0 | 0, 0 | 109, 0 | 0, 0 |
+| in order: temporal_ordered | 512 | 0, 0 | 0, 0 | 97, 0 | 0, 0 |
+| 1 s delay, random: event_count | 1520 | 0, 0 | 0, 0 | 86, 0 | 0, 0 |
+| 1 s delay, random: value_count | 1041 | 0, 0 | 0, 0 | 112, 0 | 0, 0 |
+| 1 s delay, random: temporal_ordered | 457 | 0, 0 | 0, 0 | 89, 0 | 0, 0 |
+| 15 percent late by 60 to 300 s: event_count | 1454 | 0, 0 | 84, 0 | 107, 0 | 38, 47 |
+| 15 percent late by 60 to 300 s: value_count | 1564 | 0, 0 | 77, 0 | 89, 0 | 43, 32 |
+| 15 percent late by 60 to 300 s: temporal_ordered | 506 | 0, 0 | 43, 0 | 105, 0 | 38, 16 |
+| worst order within the allowed lateness: event_count | 1269 | 0, 0 | 0, 0 | 101, 0 | 1, 13 |
+| worst order within the allowed lateness: value_count | 1111 | 0, 0 | 0, 0 | 76, 0 | 5, 3 |
+| worst order within the allowed lateness: temporal_ordered | 371 | 0, 0 | 0, 0 | 67, 0 | 31, 0 |
+
+The engine row holds after backfill at the end of the stream; "before backfill" is what it knows without it. RSigma has no backfill to switch on. The next release may close its gaps; then the result is parity.

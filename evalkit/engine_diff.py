@@ -172,7 +172,7 @@ def delivery(streams: int) -> dict[str, dict[str, Any]]:
                 tally.judge("engine before backfill", shape, truth, before)
                 tally.judge("BL1 time bins", shape, truth, plain(bin_points(shape.rule, arrived)))
                 tally.judge("BL2 RSigma", shape, truth, rsigma)
-            result = {"streams": streams, "matches": tally.matches}
+            result: dict[str, Any] = {"streams": streams, "matches": tally.matches}
             for engine in tally.missed:
                 result[engine] = [tally.missed[engine], tally.false[engine]]
             out[f"{name}: {kind}"] = result

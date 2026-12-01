@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from itertools import groupby
 from pathlib import Path
 from random import Random
@@ -227,3 +228,18 @@ def test_rules_load_in_pysigma() -> None:
             assert rules.errors == []
             assert len(rules.rules) == len(plain)
             assert all(r.errors == [] for r in rules.rules)
+
+
+def test_the_counts_of_differences_md_are_the_measured_ones() -> None:
+    """Every row of the delivery table stands in `results/engine-diff.json`, and the versions too."""
+    page = (others.ROOT / "engine" / "DIFFERENCES.md").read_text(encoding="utf-8")
+    result = json.loads((others.ROOT / "results" / "engine-diff.json").read_text(encoding="utf-8"))
+    for row, n in result["delivery"].items():
+        cells = [n[k] for k in ("engine", "engine before backfill", "BL1 time bins", "BL2 RSigma")]
+        line = " | ".join(f"{missed}, {false}" for missed, false in cells)
+        assert f"| {row} | {n['matches']} | {line} |" in page
+    assert f"RSigma {result['versions']['RSigma']}" in page
+    assert all(c["engine: differences"] == 0 for c in result["in_order"].values())
+    assert all(c["RSigma: differences"] == 0 for c in result["in_order"].values())
+    assert all(c["SQLite: other differences"] == 0 for c in result["in_order"].values())
+    assert sum(c["streams"] for c in result["in_order"].values()) >= 3_000

@@ -75,7 +75,7 @@ def rule_text(
         if aliases:
             outer["correlation"]["aliases"] = aliases
         if kind != "temporal_ordered":
-            wanted = {"gte": threshold}
+            wanted: dict[str, Any] = {"gte": threshold}
             if kind == "value_count":
                 wanted["field"] = value_field
             outer["correlation"]["condition"] = wanted
@@ -99,8 +99,7 @@ class Shape:
 
     @property
     def text(self) -> str:
-        more = {"group_by": ("actor_uid",)}
-        return rule_text(self.kind, self.window // 1000, self.threshold, steps=self.steps, **more)
+        return rule_text(self.kind, self.window // 1000, self.threshold, steps=self.steps)
 
     @property
     def rule(self) -> Rule:
