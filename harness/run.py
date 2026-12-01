@@ -63,13 +63,23 @@ class Spec:
         return "HEALTH" if self.kind == LOOKALIKE else split_attack(self.attack)[0]
 
 
+def resolve(asked: str, of_row: str) -> str:
+    """`S01` means the row's own variant, or the only one. The row's attack if nothing is asked."""
+    name = asked or of_row
+    if name in ATTACKS:
+        return name
+    if of_row in ATTACKS and of_row.startswith(name):
+        return of_row
+    raise KeyError(f"say which variant: {name or 'no scenario'}")
+
+
 def make_spec(
     meta: Mapping[str, Any], row: str, seed: int, kind: str, attack: str = "", drawn: bool = False
 ) -> Spec:
     entry = meta["rows"].get(row) if row else NOTHING
     if entry is None:
         raise KeyError(f"no row {row} in weak/meta.yaml")
-    attack = attack or entry["scenario"]
+    attack = resolve(attack, entry["scenario"] if row else "")
     parts = [meta["patches"][p] for p in entry["build"]]
     if entry["drift"] != "none":
         parts.append(meta["drifts"][entry["drift"]])

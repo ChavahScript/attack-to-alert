@@ -541,6 +541,26 @@ def test_the_names_a_control_alert_may_use_come_from_the_table() -> None:
         make_spec(META, "C99.F1", 11, OFF)
 
 
+@pytest.mark.parametrize(
+    "row, asked, attack",
+    [
+        ("C01.F1", "S01", "S01a"),
+        ("C02.F2", "S01", "S01b"),
+        ("C01.F1", "", "S01a"),
+        ("C06.F2", "S06b", "S06b"),
+        ("", "S03", "S03"),
+    ],
+)
+def test_the_scenario_of_a_run(row: str, asked: str, attack: str) -> None:
+    assert make_spec(META, row, 11, OFF if row else TWIN, asked).attack == attack
+
+
+@pytest.mark.parametrize("row, asked", [("", "S01"), ("", ""), ("C01.F1", "S07"), ("C09.F4", "")])
+def test_a_run_without_a_scenario_is_refused(row: str, asked: str) -> None:
+    with pytest.raises(KeyError):
+        make_spec(META, row, 11, OFF if row else TWIN, asked)
+
+
 def test_rows_share_their_twins_and_quick_has_one_seed() -> None:
     rows = [r for r, e in META["rows"].items() if e["scenario"] != "none"]
     quick = plan(META, list(META["rows"]), True, [])
