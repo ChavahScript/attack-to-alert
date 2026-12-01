@@ -22,7 +22,7 @@ QUICK_FLAG := $(if $(QUICK),--quick,)
 FINDINGS_FLAG := $(if $(FINDINGS),--findings $(FINDINGS),)
 
 .DEFAULT_GOAL := help
-.PHONY: engine-oracle measure rehearse help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
+.PHONY: engine-oracle measure readme rehearse help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
 	lab-down stop outside-in weak run row rows table kill-matrix mutants rules-check engine-diff \
 	lab-day bench-audit eval evidence pull-evidence status matrix trace contain row-security
 
@@ -112,6 +112,9 @@ engine-oracle:
 
 measure:
 	$(PY) tools.measure
+
+readme:
+	$(PY) tools.readme
 
 lab-day:
 	$(PY) harness.lab_day --seed $(SEED)

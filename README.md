@@ -4,7 +4,7 @@ A small invoice-approval API whose security controls are switched off one at a t
 
 > **This repository contains deliberately weak code in `weak/`. Do not deploy it.** See [SECURITY.md](SECURITY.md) and [RULES-OF-ENGAGEMENT.md](RULES-OF-ENGAGEMENT.md).
 
-**Status, Dec 1, 2026: specification and test list only. Nothing is built, nothing is measured, the rules of engagement are not signed.** Milestones: [docs/PLAN.md](docs/PLAN.md). Log: [LOG.md](LOG.md).
+**Status, Dec 1, 2026: built and tested without the lab. The rules of engagement are not signed, no lab was started, so every column of the table below is still `[X]`.** What was measured without a lab stands under [Results](#results). Milestones: [docs/PLAN.md](docs/PLAN.md). Log: [LOG.md](LOG.md). The owner's runbook for the lab: [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md).
 
 ## Why it exists
 
@@ -31,7 +31,7 @@ One line is one control switched off in one way. 9 controls × 3 ways = 27 lines
 | security operations, detection | Alert (and Contain) | what a rule means and what happens to late events, SPEC 10.4 and 10.10; the twelve rules and what each cannot see, [DETECTION](docs/DETECTION.md) section 2 | `rules/MISSES.md`, `engine/window.py` |
 | governance, risk, audit | Evidence | when evidence counts, SPEC 12.2; how evidence must turn red, and the rows to think about before the run, [CONTROLS](docs/CONTROLS.md) sections 3 and 7 | `out/matrix.md`, `out/register.md`, [GOVERNANCE](docs/GOVERNANCE.md), `gov/policies/` |
 
-Paths that do not exist yet belong to later milestones.
+`out/` is generated; it says `NOT_EVIDENCED` until the first evidence of CI and lab is there.
 
 ## What it does not claim
 
@@ -63,7 +63,7 @@ flowchart LR
 
 - The API has 14 routes, three tenants and a maker-checker rule. Authorization is one pure function; PostgreSQL row security is a second layer. Each is tested with the other switched off.
 - Every decision leaves one event that names the caller's tenant and the object's owner. Events are chained by hash, with an anchor the application cannot write, and the whole chain is walked again every minute.
-- The engine has a meaning for late events, equal times and absence, and is compared with a slow oracle that is written first.
+- The engine has a meaning for late events, equal times and absence, and is compared with a slow oracle that was written first.
 - Evidence can fail: it ages, it is tied to a digest of what it checked (and, for live checks, to the running lab), its population comes from a separate inventory, a re-run cannot clear a failure, and nothing on an empty population is ever green.
 - Residual risk is computed from control status and measured blast.
 
@@ -71,42 +71,38 @@ Full rules, examples and test vectors: [docs/SPEC.md](docs/SPEC.md).
 
 ## Quick start
 
-**None of these commands works yet.** The column says from which stop line they do ([docs/PLAN.md](docs/PLAN.md)).
+Without a lab, from a fresh clone. Needs [uv](https://docs.astral.sh/uv/); the second half also Docker Engine 28 or newer.
 
-| From | Command | Needs |
-|---|---|---|
-| 1 | `make setup` (uv installs Python 3.13 and locked packages) | uv |
-| 1 | `make test` | nothing else |
-| 1 | `make verify-sources` | network once, 62 MB |
-| 1 | `make dev-up && make test-db && make dev-down` | Docker Engine 28 or newer |
-| 1 | `make kill-matrix` | the database of `make dev-up` |
-| 2 | `make rules-check` and `make engine-diff` | RSigma, pinned |
-| 2 | `make row ROW=C03.F2 QUICK=1` | a signed `roe/scope.yaml` of your own, Docker, Wi-Fi off; a person starts it |
-| 3 | `make status`, `make matrix`, `make trace` | |
-| 3 | `make rows QUICK=1`, then `make table QUICK=1` | as `make row`; one seed per row, about 3 hours at the machine (estimate; measured: [X]) |
-| 3 | `make rows`, then `make table` | as above; three seeds per row |
+```sh
+make setup                  # uv installs Python 3.13 and the locked packages
+make test                   # guard, tokens, authorization, engine, score, assurance: no Docker
+make lint && make types && make threats
+make verify-sources         # once, 62 MB: pinned standards, by hash
+make rules-check            # 12 rules, 24 fixtures, identifiers in force
+```
 
-Lab commands refuse to start unless the interlocks pass ([docs/SPEC.md](docs/SPEC.md) section 4). Whoever clones this repository signs a scope for their own machine. The quick table prints counts only and no intervals (SPEC 11.7).
+```sh
+make dev-up                 # the fixed build on 127.0.0.1:8000, its database on 127.0.0.1:5434
+make row-security           # the table of SPEC 5.4, on this PostgreSQL
+make test-db                # database, API, layers, killers
+make kill-matrix            # every planted weakness must be killed by its named test, in process
+make rehearse               # whole runs in one process, nothing listens
+make dev-down
+```
+
+More: `make mutants`, `make engine-oracle`, `make measure`, `make status`, `make matrix`, `make trace`; `make engine-diff` after `uv sync --group engine-diff`.
+
+With the lab, only by the owner, at a terminal, offline, with a scope signed for their own machine: [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md). `make row ROW=C03.F2 QUICK=1` is one row, `make rows QUICK=1` and `make table QUICK=1` are the quick table (one seed per row, about 3 hours at the machine, an estimate; measured: [X]), `make rows` and `make table` the full one. Lab commands refuse unless the interlocks pass ([docs/SPEC.md](docs/SPEC.md) section 4). The quick table prints counts only and no intervals (SPEC 11.7).
 
 ## Results
 
-Filled only by commands; [docs/EVALUATION.md](docs/EVALUATION.md) says how, and what each number does not mean. `[X]` is not measured.
+Filled only by commands; [docs/EVALUATION.md](docs/EVALUATION.md) says how, and what each number does not mean. `[X]` is not measured. Nothing below the line "Whole runs in one process" can be measured without the lab.
 
-| Result | Own | Held out (written separately, hash first) | Stop line |
-|---|---|---|---|
-| Authorization cases compared, mismatches | 110,592, [X] | | 1 |
-| Weaknesses killed by a named test; held-out code faults killed | [X] of 15 | [X] of [X] | 1, 3 |
-| Forged tokens refused | [X] of 16 | | 1 |
-| Rows where the attack worked | [X] of 16 | [X] of 8 | 1, 3 |
-| Attacks with a correct alert in every run, at 2 alerts a lab day (runs in brackets) | [X] of 10 ([X] of 100) | [X] of 6 ([X] of 18) | 2 |
-| False alert episodes on two test days | [X] | | 2 |
-| Matches missed and false alerts when 15 percent of events come late: engine, time bins, RSigma [version] | [X], [X], [X] | | 2 |
-| Rows where the evidence turned red | [X] of 18 | [X] of 9 | 3 |
-| of these drifted by hand (F3), seen by tests in CI, by live checks | [X], [X] | [X], [X] | 3 |
-| Machine seconds from alert to the first request refused because the session was revoked, approval given at once, median | [X] | | 3 |
-| Policy statements enforced by a passing test | [X] of [X] | | 3 |
+<!-- results: made by `make readme` -->
 
-Lab: [X]. Commit: [X]. Rules frozen: [X]. Outside set opened: [X]. Seeds per row: [X].
+<!-- end of results -->
+
+What these numbers are not: the authorization check is exhaustive on a finite universe and says nothing outside it. The streams are synthetic and the comparison holds for the named versions on the named date. The own scanner rules were fitted to this code. A rehearsal has a simulated clock, no containers and no network.
 
 ## Repository map
 
@@ -117,9 +113,9 @@ Lab: [X]. Commit: [X]. Rules frozen: [X]. Outside set opened: [X]. Seeds per row
 | `weak/`, `tests/security/` | weaknesses as patches, and the tests that kill them (`weak/heldout/`: held-out rows) |
 | `engine/`, `rules/` | detection engine and oracle; rules, their pages, fixtures |
 | `scenarios/`, `harness/`, `witness/`, `collector/`, `respond/` | attacks and benign look-alikes, running, truth, shipping, containment (`scenarios/outside/`: outside attacks) |
-| `evalkit/`, `assurance/`, `gov/` | scoring; control status, residual risk, trace; controls, risks, policies, exceptions |
-| `tests/` | tests written from the specification |
-| `docs/` | [SPEC](docs/SPEC.md), [TESTING](docs/TESTING.md), [PLAN](docs/PLAN.md), [THREAT-MODEL](docs/THREAT-MODEL.md), [CONTROLS](docs/CONTROLS.md), [SCENARIOS](docs/SCENARIOS.md), [DETECTION](docs/DETECTION.md), [EVALUATION](docs/EVALUATION.md), [GOVERNANCE](docs/GOVERNANCE.md), [DATA-AND-TOOLS](docs/DATA-AND-TOOLS.md), [AWS-STAGE](docs/AWS-STAGE.md) |
+| `evalkit/`, `assurance/`, `gov/` | scoring and the one table; control status, residual risk, trace; controls, risks, policies, exceptions, briefs |
+| `tests/`, `tools/` | tests written from the specification; kill matrix, mutants, rehearsal, held-out sets, sources |
+| `docs/` | [SPEC](docs/SPEC.md), [TESTING](docs/TESTING.md), [PLAN](docs/PLAN.md), [THREAT-MODEL](docs/THREAT-MODEL.md), [CONTROLS](docs/CONTROLS.md), [SCENARIOS](docs/SCENARIOS.md), [DETECTION](docs/DETECTION.md), [EVALUATION](docs/EVALUATION.md), [GOVERNANCE](docs/GOVERNANCE.md), [DATA-AND-TOOLS](docs/DATA-AND-TOOLS.md), [AWS-STAGE](docs/AWS-STAGE.md), [LAB-RUNBOOK](docs/LAB-RUNBOOK.md) |
 | `out/`, `results/`, `evidence/` | produced by commands |
 
 Engineering workflow: [docs/AGENT-WORKFLOW.md](docs/AGENT-WORKFLOW.md).
