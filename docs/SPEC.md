@@ -1728,7 +1728,7 @@ All through `make`; each target is one line of `uv run` or `docker compose` and 
 | `make row ROW=C01.F1 [QUICK=1]` | three runs, three twins, one line; with `QUICK=1` one run and one twin (11.7) |
 | `make rows [QUICK=1]` | all rows one after another, started once by the owner, who stays at the machine; stops at the first refusal of the guard, the interlock or `make lab-up` |
 | `make table [QUICK=1]` | the one table, from `results/`; with `QUICK=1` from `results/quick/`, labelled |
-| `make kill-matrix`, `make mutants` | 8.3, 7.7 |
+| `make kill-matrix [HELDOUT=1]`, `make mutants` | 8.3, 7.7; with `HELDOUT=1` the delivered held-out patches against the frozen tests |
 | `make rules-check`, `make engine-diff` | fixtures; comparison with RSigma and pySigma |
 | `make lab-day SEED=101` | 8 hours of benign traffic |
 | `make bench-audit` | latency of the audit write |

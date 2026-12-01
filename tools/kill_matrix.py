@@ -83,6 +83,18 @@ def load_patches(meta: Path = META, folder: Path = ROOT / "weak") -> list[Patch]
     return found
 
 
+def heldout_patches() -> list[Patch]:
+    """Delivered held-out patches of the tree. They name no killer: any frozen test may notice."""
+    from harness.heldout import CLASSES, delivered
+
+    found = delivered()["patches"]
+    return [
+        Patch(name, Path(entry["path"]), ())
+        for name, entry in found.items()
+        if CLASSES[name.partition(".")[0]] != "F5"  # a check, not the code
+    ]
+
+
 def export(commit: str, target: Path) -> None:
     """The committed tree, so that the result belongs to a commit."""
     data = subprocess.run(
@@ -254,6 +266,12 @@ def copies() -> set[str]:
     return {p.name for p in Path(tempfile.gettempdir()).glob(f"{PREFIX}*")}
 
 
+def noticed(patches: Sequence[Patch], runs: Mapping[str, Run]) -> str:
+    """For held-out faults: killed by any of the frozen tests."""
+    dead = [p.id for p in patches if DIED in runs[p.id].results.values()]
+    return f"{len(dead)} of {len(patches)} held-out code faults killed by the frozen tests: {dead}"
+
+
 def summary(patches: Sequence[Patch], runs: Mapping[str, Run]) -> str:
     killed: defaultdict[bool, list[str]] = defaultdict(list)
     for patch in patches:
@@ -268,9 +286,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--commit", default="HEAD")
+    parser.add_argument("--heldout", action="store_true", help="the delivered held-out patches")
     args = parser.parse_args(argv)
+    if args.heldout and args.out == OUT:
+        args.out = OUT.with_name("kill-heldout.csv")
     try:
-        patches = load_patches()
+        patches = heldout_patches() if args.heldout else load_patches()
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as error:
         print(f"weak/meta.yaml: {error}", file=sys.stderr)
         return 65
@@ -279,6 +300,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"no such patch: {', '.join(unknown)}", file=sys.stderr)
         return 2
     patches = [p for p in patches if not wanted or p.id in wanted]
+    if not patches:
+        print("no patch: nothing was delivered, or not read by the owner yet", file=sys.stderr)
+        return 65
     cluster = open_cluster()
     if cluster is None:
         print("no database: make dev-up, or set A2A_ADMIN_DSN", file=sys.stderr)
@@ -300,7 +324,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(fault, file=sys.stderr)
     tests = len(runs[BASELINE].results)
     print(f"commit {commit[:12]}, {tests} test functions on each tree")
-    print(summary(patches, runs))
+    print(noticed(patches, runs) if args.heldout else summary(patches, runs))
     return 1 if faults else 0
 
 

@@ -14,6 +14,7 @@ S    ?=
 SET  ?=
 SCORE ?=
 OUTSIDE ?=
+HELDOUT ?=
 ENV  ?=
 ALERT ?=
 APPROVER ?= u-t1-admin
@@ -95,7 +96,7 @@ table:
 	$(PY) evalkit.table $(QUICK_FLAG)
 
 kill-matrix:
-	$(PY) tools.kill_matrix
+	$(PY) tools.kill_matrix $(if $(HELDOUT),--heldout,)
 
 mutants:
 	$(PY) tools.mutate_authz

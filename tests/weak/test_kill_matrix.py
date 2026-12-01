@@ -196,3 +196,17 @@ def test_the_passwords_of_the_development_database_are_linked_and_never_copied(
         assert "AWS_PROFILE" not in env
     # Deleting the copy deletes the link and not what it points to.
     assert (real / "x.password").exists()
+
+
+def test_held_out_faults_are_killed_by_any_test_and_need_a_delivery(capsys: Any) -> None:
+    from tools import kill_matrix as module
+
+    patches = [module.Patch(f"C0{n}.H", Path("x"), ()) for n in (1, 2)]
+    runs = {
+        "C01.H": module.Run("C01.H", {"t::test_a": module.SURVIVED, "t::test_b": module.DIED}),
+        "C02.H": module.Run("C02.H", {"t::test_a": module.SURVIVED, "t::test_b": module.SKIPPED}),
+    }
+    assert module.noticed(patches, runs).startswith("1 of 2 held-out code faults killed")
+    if module.heldout_patches() == []:
+        assert module.main(["--heldout"]) == 65
+        assert "nothing was delivered" in capsys.readouterr().err
