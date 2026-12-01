@@ -48,7 +48,11 @@ services:
     networks: { lab: { ipv4_address: 172.30.77.12 } }
     volumes:
       - { type: volume, source: db, target: /var/lib/postgresql }
-      - { type: bind, source: ../migrations, target: /docker-entrypoint-initdb.d, read_only: true }
+      # A row whose patch changes the schema gets its own copy, made by lab/weak.sh.
+      - type: bind
+        source: ${A2A_MIGRATIONS:-../migrations}
+        target: /docker-entrypoint-initdb.d
+        read_only: true
       - { type: bind, source: ./run/box/db, target: /run/a2a, read_only: true }
 
   idp:

@@ -360,7 +360,7 @@ The rules are in [../RULES-OF-ENGAGEMENT.md](../RULES-OF-ENGAGEMENT.md). This ta
 
 ### 4.1 Build rule
 
-`main` is always the fixed system. There is no runtime flag that turns a weakness on. `make weak ROW=C01.F1`, typed by a person, copies the tree to a temporary folder, applies the listed patches, builds a local image with the label `a2a.weak=true` and the build name `weak:C01.F1`, and starts it only in the lab profile. Weak images have no registry name and are deleted by `make lab-down`.
+`main` is always the fixed system. There is no runtime flag that turns a weakness on. `make weak ROW=C01.F1`, typed by a person, copies the tree to a temporary folder, applies the listed patches, builds a local image with the label `a2a.weak=true` and the build name `weak:C01.F1`, and starts it only in the lab profile. Weak images have no registry name and are deleted by `make lab-down`. A patch of `migrations/` is not in an image, because the database makes its schema from files of the host: for such a row (C06.F2) `make weak` also writes the patched files below `lab/run/weak/`, and `make lab-up` starts the lab anew with them and with a new lab id after its checks of the fixed build.
 
 Every start uses the project names of 1.1. `make lab-down` removes only what carries the label `a2a.project`: no script here uses a `prune` command or removes by a name pattern, because other projects on this Mac keep their databases in Docker volumes.
 
@@ -467,7 +467,7 @@ After the first start of each milestone, with the **fixed** build and the develo
 
 Done when checks 1, 2 and 4 hold and the control of 4 succeeded, and, if check 3 was done, it and its control too. If one does not hold, no weak build is started until it does.
 
-`make lab-up` repeats 1, 2 and 4 by itself at every start, with the fixed API, before it starts a weak one. If one fails it takes the lab down and exits 75.
+`make lab-up` repeats 1, 2 and 4 by itself at every start, with the fixed API, before it starts a weak one, and once more after it. If one fails it takes the lab down and exits 75.
 
 ## 5. Target: the payables API (M1)
 

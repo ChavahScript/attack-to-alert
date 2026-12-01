@@ -40,6 +40,12 @@ git archive HEAD | tar -x -C "$work" || exit 1
 for file in $files; do
     (cd "$work" && git apply --check "$file" && git apply "$file") || exit 65
 done
+# The database makes its schema from files of this machine and not of the image.
+[ -d "$RUN/weak" ] && find "$RUN/weak" -type f -delete
+if ! diff -rq -x __pycache__ migrations "$work/migrations" >/dev/null; then
+    mkdir -p "$RUN/weak/$row/migrations"
+    cp "$work"/migrations/* "$RUN/weak/$row/migrations/" || exit 1
+fi
 docker build --quiet --build-arg "A2A_BUILD=weak:$row" --label a2a.project=a2a \
     --label a2a.weak=true --label "a2a.build=weak:$row" \
     --file "$work/lab/Dockerfile" --tag "a2a-weak:$(printf '%s' "$row" | tr 'A-Z' 'a-z')" "$work"

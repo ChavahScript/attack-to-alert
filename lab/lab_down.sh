@@ -8,7 +8,7 @@ if [ -n "$weak" ]; then
     # shellcheck disable=SC2086
     docker rmi --force $weak >/dev/null || exit 1
 fi
-for folder in "$RUN/box" "$RUN/secrets"; do
+for folder in "$RUN/box" "$RUN/secrets" "$RUN/weak"; do
     [ -d "$folder" ] && find "$folder" -type f -delete
 done
 rm -f "$RUN/canaries.txt"

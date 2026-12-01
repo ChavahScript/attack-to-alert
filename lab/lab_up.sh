@@ -71,21 +71,31 @@ if [ -n "$row" ]; then
     docker image inspect "$image" >/dev/null 2>&1 || { echo "make weak ROW=$row first" >&2; exit 2; }
 fi
 
+looks() {
+    A2A_LISTENERS="$before" bash lab/outside_in.sh && return 0
+    echo "a check of SPEC 4.6 failed: the lab goes down" >&2
+    bash lab/lab_down.sh
+    exit 75
+}
+
 before=$(listeners)
 bash lab/prepare.sh lab || exit 1
 # The same image as the development profile; a weak image is never built here.
 dev_compose build --quiet dev-api || exit 1
 lab_compose up --detach --wait --wait-timeout 120 || { lab_compose down --volumes --timeout 5; exit 1; }
-if ! A2A_LISTENERS="$before" bash lab/outside_in.sh; then
-    echo "a check of SPEC 4.6 failed: the lab goes down" >&2
-    bash lab/lab_down.sh
-    exit 75
-fi
+looks
 limit=32400
 if [ -n "$row" ]; then
     limit=7200
+    if [ -n "$(ls "$RUN/weak/$row/migrations" 2>/dev/null)" ]; then
+        # Another schema needs another database, and its events another lab id.
+        lab_compose down --volumes --timeout 5 || exit 1
+        bash lab/prepare.sh lab || exit 1
+        export A2A_MIGRATIONS="./run/weak/$row/migrations"
+    fi
     A2A_IMAGE="$image" lab_compose up --detach --wait --wait-timeout 120 \
         || { bash lab/lab_down.sh; exit 78; }
+    looks
 fi
 nohup bash lab/watchdog.sh "$limit" >> "$RUN/watchdog.log" 2>&1 </dev/null &
 echo "lab $(cat "$RUN/lab_id") is up, build ${row:-main}, the watchdog stops it after $limit s"
