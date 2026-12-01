@@ -283,11 +283,6 @@ def test_t1_14_three_seconds() -> None:
         stop.set()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="SPEC 6.4 (3 s timeout): the limit is for each read today, so an answer that comes "
-    "byte by byte holds every caller who shares the fetch",
-)
 def test_t1_14_three_seconds_in_all_and_not_for_each_byte() -> None:
     stop = threading.Event()
 

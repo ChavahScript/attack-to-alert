@@ -4,9 +4,12 @@ import base64
 import json
 import re
 from collections.abc import Callable
+from contextlib import suppress
 from dataclasses import dataclass
 from http.client import HTTPConnection
-from threading import Lock
+from socket import SHUT_RDWR, socket
+from threading import Lock, Timer
+from time import monotonic
 from typing import Any, Protocol
 from urllib.parse import urlsplit
 
@@ -205,6 +208,11 @@ def _public_key(entry: dict[str, Any]) -> PublicKey | None:
         return None
 
 
+def _hang_up(sock: socket) -> None:
+    with suppress(OSError):
+        sock.shutdown(SHUT_RDWR)
+
+
 def http_fetch(url: str) -> Callable[[], bytes]:
     parts = urlsplit(url)
     if parts.scheme != "http" or not parts.hostname:
@@ -212,14 +220,24 @@ def http_fetch(url: str) -> Callable[[], bytes]:
     host, port, path = parts.hostname, parts.port, parts.path
 
     def fetch() -> bytes:
+        end = monotonic() + FETCH_TIMEOUT
         connection = HTTPConnection(host, port, timeout=FETCH_TIMEOUT)  # no redirect, no proxy
+        connection.connect()
+        # The time is for the whole answer: one that comes byte by byte is cut off as well.
+        limit = Timer(max(0.0, end - monotonic()), _hang_up, (connection.sock,))
+        limit.daemon = True
+        limit.start()
         try:
             connection.request("GET", path or "/")
             response = connection.getresponse()
             if response.status != 200:
                 raise ValueError(f"the key set was answered with {response.status}")
-            return response.read(MAX_SET + 1)
+            content = response.read(MAX_SET + 1)
+            if monotonic() >= end:
+                raise TimeoutError("the key set took too long")
+            return content
         finally:
+            limit.cancel()
             connection.close()
 
     return fetch
