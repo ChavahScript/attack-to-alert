@@ -50,7 +50,7 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-extend-exclude = ["third_party", "data", "scratch", "private"]
+extend-exclude = ["*.md", "third_party", "data", "scratch", "private"]
 
 [tool.ruff.lint]
 select = ["A", "ARG", "B", "C4", "DTZ", "E", "F", "I", "PIE", "PT", "RET", "RUF", "S", "SIM", "T10", "UP", "W"]
