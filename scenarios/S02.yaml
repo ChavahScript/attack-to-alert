@@ -15,7 +15,7 @@ variants:
     twin: u-t1-approver approves what the clerk made and edited; dual rejects what dual edited
   b:
     build: [W05]
-    blocked_by: authz
+    blocked_by: model
     attacker: u-t1-dual
     oracle: an invoice with the marker is approved by dual, and dual sent a create, edit or submit of it
     expected_on_main: create allow, edit refused by the input model, approve deny state

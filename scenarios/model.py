@@ -14,6 +14,7 @@ import yaml
 
 FOLDER = Path(__file__).resolve().parent
 SCENARIOS = ("S01", "S02", "S03", "S04", "S05", "S06")
+RUN_FOLDER = Path("lab/run/runs")  # inside the harness box; never in the repository
 LAYERS = frozenset({"token", "authz", "rls", "model", "grant", "no_secret"})
 _ID = r"[A-Za-z0-9._~-]{1,100}"
 # The 14 routes of SPEC 5.5 and /v1/download, which is signed.

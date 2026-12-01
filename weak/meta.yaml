@@ -4,7 +4,9 @@
 #
 # patches   one entry for each weak/<id>.patch. `row`: the rows whose build contains it. `names`: the
 #           things a control alert (R04, R09, R10, R11) may name in that row (SPEC 11.2, 11.3).
-#           `killers`: tests that must fail on the patched tree, and on it only.
+#           `killers`: tests that must fail on the patched tree and pass on main.
+#           `silent_refusal`: the layer behind a refusal that leaves no decision event. Without an
+#           event nobody can see which layer it was; this is known from the patch. Default: rls.
 # drifts    commands against the running lab, through the guard, started by the owner.
 # rows      build, attack, and the expectation in the order of the table (CONTROLS section 8).
 
@@ -95,6 +97,7 @@ patches:
     killers: [T3.08]
     scenario: S01a
     names: ["GET /v1/invoices/{id}"]
+    silent_refusal: authz
     set: own
     undo: none, the patched copy is deleted
   W09:

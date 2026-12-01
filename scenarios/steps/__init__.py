@@ -19,8 +19,6 @@ class Phase:
 
 
 PEOPLE, ATTACKER, FURTHER = "harness", "harness2", "harness3"
-# What only the owner's machine can do, between two phases: the deletion of S06 in the API container.
-IN_API = "in_api"
 
 
 def _attack(step: Attack) -> tuple[Phase, ...]:
