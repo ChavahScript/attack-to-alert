@@ -86,6 +86,22 @@ def create_database(admin_dsn: str, name: str, schema: Path = HERE / "002_schema
     return dsn
 
 
+def copy_database(admin_dsn: str, template: str, name: str) -> None:
+    """A copy of `template`, with the rights on the database itself, which a copy leaves out."""
+    with psycopg.connect(admin_dsn, autocommit=True) as conn:
+        conn.execute(
+            sql.SQL("CREATE DATABASE {} TEMPLATE {} STRATEGY FILE_COPY").format(
+                sql.Identifier(name), sql.Identifier(template)
+            )
+        )
+        conn.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(sql.Identifier(name)))
+        conn.execute(
+            sql.SQL("GRANT CONNECT ON DATABASE {} TO {}").format(
+                sql.Identifier(name), sql.SQL(", ").join(map(sql.Identifier, LOGIN_ROLES))
+            )
+        )
+
+
 def drop_database(admin_dsn: str, name: str) -> None:
     with psycopg.connect(admin_dsn, autocommit=True) as conn:
         conn.execute(

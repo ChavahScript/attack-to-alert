@@ -38,7 +38,11 @@ pythonpath = ["."]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config", "--import-mode=importlib"]
 xfail_strict = true
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # Starlette asks for another HTTP client; httpx is the one this project pins.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]
 markers = [
     "unit: no Docker",
     "db: needs the development database (make dev-up) or the CI service container",
@@ -63,6 +67,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "ARG", "PT006", "PT007"]
+"payables/routes.py" = ["A002"]  # path parameters are called {id} (SPEC 5.5)
 "tools/**" = ["S310"]
 
 [tool.ruff.format]
