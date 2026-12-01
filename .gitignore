@@ -1,0 +1,83 @@
+# Private notes: never published
+private/
+
+# Scratch work
+scratch/
+
+# The signed scope stays on the owner's machine, so that nobody runs under another signature
+roe/scope.yaml
+
+# Everything a lab run writes (keys, canaries, truth, telemetry, anchors, logs)
+lab/run/
+*.sealed
+drills/*.truth.json
+drills/*.key
+
+# Held-out rows and outside attacks until they are opened after the freeze; downloaded data
+data/
+
+# Secrets. None are needed for V1; ignored anyway
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jwk
+credentials*.json
+
+# The sealed drill, until it is unsealed
+drills/sealed/
+
+# Module E: account ids and state never leave the machine (raw trail files are under data/)
+infra/account.txt
+infra/never.txt
+infra/**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+
+# Fetched third-party files (hashes are in SOURCES.toml)
+third_party/
+gov/catalogs/*.json
+gov/catalogs/*.yaml
+gov/catalogs/*.csv
+*.parquet
+*.tar
+*.tar.gz
+*.zip
+
+# Captures and dumps
+*.pcap
+*.pcapng
+*.dump
+*.sqlite
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.mutmut-cache
+*.egg-info/
+build/
+dist/
+
+# Weak trees and images are built in temporary folders, never here
+/weak-build/
+
+# Local agent settings (the shared deny rules in .claude/settings.json are committed)
+.claude/settings.local.json
+
+# Editors and systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
