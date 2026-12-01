@@ -186,10 +186,13 @@ def _dev_fault(s: dict[str, Any]) -> bool:
         entry = _dict(port)
         if entry.get("host_ip") != "127.0.0.1" or str(entry.get("published")) not in DEV_PORTS:
             return True
-    named = [*_pairs(s.get("environment")), *_pairs(_dict(s.get("build")).get("args"))]
-    named += _pairs(s.get("labels"))
+    args = _pairs(_dict(s.get("build")).get("args"))
+    named = [*_pairs(s.get("environment")), *args, *_pairs(s.get("labels"))]
+    # What is built here says its build name: a missing one counts as weak (4.3).
+    unnamed = "build" in s and not any(BUILD_KEY.fullmatch(key) for key, _ in args)
     return (
-        str(s.get("network_mode")).startswith("host")
+        unnamed
+        or str(s.get("network_mode")).startswith("host")
         or bool(s.get("use_api_socket"))
         or any(_socket(mount) for mount in _list(s.get("volumes")))
         or any(BUILD_KEY.fullmatch(key) and value != "main" for key, value in named)

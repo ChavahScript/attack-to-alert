@@ -204,10 +204,6 @@ def test_t0_10_dev_rules(name: str, change: Callable[[Config], None]) -> None:
     assert lint_compose(config, profile) == ["CL13"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="SPEC 4.4 CL13 with 4.3 (a missing build name counts as weak): not refused today",
-)
 def test_t0_10_dev_service_that_is_built_without_a_build_name() -> None:
     config, profile = fixture("good_dev")
     service(build={"context": "..", "args": {}})(config)
