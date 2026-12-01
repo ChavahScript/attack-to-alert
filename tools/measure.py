@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "measured.json"
 # name of the claim: (first words of the test functions, what is counted)
 TESTS = {
-    "guard rows": ("test_t0_01", "GX01 to GX60"),
+    "guard rows": ("test_t0_01_examples", "GX01 to GX60"),
     "forged tokens refused": ("test_t1_12_forged", "TX01 to TX16"),
     "engine mutants killed": ("test_t4_20_mutant_is_killed", "13 planted lines"),
     "status mutants killed": ("test_t6_03_mutants_die", "13 planted changes"),
