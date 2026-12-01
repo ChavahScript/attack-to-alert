@@ -1,0 +1,21 @@
+# The form of roe/scope.yaml, unsigned: without owner and date the guard answers no_scope.
+#
+# The owner copies this file to roe/scope.yaml (git ignores it), reads RULES-OF-ENGAGEMENT.md,
+# and fills in the first three values. Nobody else does, and no program does. The ceilings of
+# SPEC 1.1 hold whatever is written here: a window of at most 90 days, 2,000 requests a run,
+# 20 a second, and no network but 172.30.77.0/24 or a part of it.
+
+owner: ""        # who authorises this
+signed_on: ""    # "YYYY-MM-DD"
+
+# [start, end) in seconds since 1970, UTC. One value on a Mac:
+#   date -u -j -f "%Y-%m-%d %H:%M:%S" "2027-03-29 00:00:00" +%s      gives 1806278400
+window: [0, 0]
+
+hosts: [api, idp]
+ports: [8000, 8081]
+subnet: 172.30.77.0/24
+actions: [S01, S02, S03, S04, S05, S06, DRIFT, HEALTH]
+banned: [FLOOD, DOS, SCAN]
+max_requests: 2000
+max_per_second: 20
