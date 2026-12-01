@@ -231,7 +231,7 @@ def test_rules_load_in_pysigma() -> None:
 
 
 def test_the_counts_of_differences_md_are_the_measured_ones() -> None:
-    """Every row of the delivery table stands in `results/engine-diff.json`, and the versions too."""
+    """Rows and versions are those of `results/engine-diff.json`."""
     page = (others.ROOT / "engine" / "DIFFERENCES.md").read_text(encoding="utf-8")
     result = json.loads((others.ROOT / "results" / "engine-diff.json").read_text(encoding="utf-8"))
     for row, n in result["delivery"].items():
