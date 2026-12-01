@@ -85,7 +85,7 @@ def _names_thing(alert: Record, truth: Record) -> bool:
 
 def _names_attacker(alert: Record, truth: Record) -> bool:
     names, who = alert["entities"], truth["entities"]
-    keys = ("actor", "session") if _any(names, ("actor", "session")) else ("src_ip",)
+    keys = ("actor", "session") if _any(names, ("actor", "session")) else ("source_address",)
     by = any(not _values(names.get(k)).isdisjoint(_values(who.get(k))) for k in keys)
     return by and not set(alert["evidence_uids"]).isdisjoint(truth["event_uids"])
 
@@ -148,8 +148,10 @@ def budget(
     alerts: Iterable[Record], days: float, hits: frozenset[str] = frozenset()
 ) -> tuple[int, float, bool]:
     """Final episodes of level medium or higher that are not hits: count, per day, within 2."""
-    final = {a["alert_id"]: a for a in alerts}
-    gone = {i for i, a in final.items() if a.get("merged_into") or not a["evidence_uids"]}
+    records = list(alerts)
+    final = {a["alert_id"]: a for a in records}  # the last record of each
+    gone = {a["merged"] for a in records if a["merged"]}
+    gone |= {i for i, a in final.items() if a["change"] == "RETRACT" and not a["evidence_uids"]}
     medium = LEVELS.index("medium")
     counted = [
         i for i, a in final.items()

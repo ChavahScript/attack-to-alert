@@ -19,7 +19,11 @@ TRUTH = {
     "t_first": 1_000_000,
     "t_end": 1_060_000,
     "switched_off": {"control": "C01", "off_way": "W01", "names": [ROUTE]},
-    "entities": {"actor": ["u-t2-clerk"], "session": ["aaaaaaaaaaaa"], "src_ip": ["172.30.77.31"]},
+    "entities": {
+        "actor": ["u-t2-clerk"],
+        "session": ["aaaaaaaaaaaa"],
+        "source_address": ["172.30.77.31"],
+    },
     "event_uids": ["e1", "e2"],
 }
 STOPPED = TRUTH | {
@@ -37,6 +41,7 @@ def alert(opens: int, **changes: Any) -> dict[str, Any]:
         "rule_id": "R01",
         "level": "medium",
         "change": "OPEN",
+        "merged": None,
         "group": ["u-t2-clerk"],
         "entities": {"actor": "u-t2-clerk"},
         "evidence_uids": ["e2", "x9"],
@@ -107,13 +112,16 @@ def test_a_late_alert_about_somebody_else_is_false() -> None:
 
 def test_the_address_counts_only_if_the_alert_names_neither_actor_nor_session() -> None:
     here = "172.30.77.31"
-    assert hit(alert(1030, entities={"src_ip": here}), TRUTH) == "hit"
-    assert hit(alert(1030, entities={"src_ip": "172.30.77.30"}), TRUTH) == "false"
-    other = {"actor": "u-t1-auditor", "src_ip": here}
+    assert hit(alert(1030, entities={"source_address": here}), TRUTH) == "hit"
+    assert hit(alert(1030, entities={"source_address": "172.30.77.30"}), TRUTH) == "false"
+    other = {"actor": "u-t1-auditor", "source_address": here}
     assert hit(alert(1030, entities=other), TRUTH) == "false"
     by_session = {"actor": "u-t1-auditor", "session": "aaaaaaaaaaaa"}
     assert hit(alert(1030, entities=by_session), TRUTH) == "hit"
-    assert hit(alert(1030, entities={"actor": "", "session": None, "src_ip": here}), TRUTH) == "hit"
+    assert (
+        hit(alert(1030, entities={"actor": "", "session": None, "source_address": here}), TRUTH)
+        == "hit"
+    )
     assert hit(alert(1030, entities={}), TRUTH) == "false"
 
 
@@ -233,14 +241,17 @@ def test_budget_counts_final_episodes() -> None:
         alert(10, alert_id="R01-000001"),
         alert(20, alert_id="R01-000001", change="UPDATE"),
         alert(10, alert_id="R01-000002"),
-        alert(30, alert_id="R01-000002", change="MERGE", merged_into="R01-000001"),
+        alert(30, alert_id="R01-000001", change="MERGE", merged="R01-000002"),
         alert(40, alert_id="R03-000001", level="high"),
         alert(40, alert_id="R08-000001", level="low"),
         alert(50, alert_id="R04-000001", level="high"),
         alert(60, alert_id="R04-000001", level="high", change="RETRACT", evidence_uids=[]),
         alert(70, alert_id="R02-000001", level="critical"),
+        alert(80, alert_id="R04-000002", level="high"),
+        alert(90, alert_id="R04-000002", level="high", change="RETRACT"),  # a part of it is left
+        alert(99, alert_id="R10-000001", level="high", evidence_uids=[]),  # silence has no events
     ]
-    assert budget(records, 1) == (3, 3.0, False)
-    assert budget(records, 2) == (3, 1.5, True)
-    assert budget(records, 1, hits=frozenset({"R02-000001"})) == (2, 2.0, True)
+    assert budget(records, 1) == (5, 5.0, False)
+    assert budget(records, 2.5) == (5, 2.0, True)
+    assert budget(records, 1, hits=frozenset({"R02-000001"})) == (4, 4.0, False)
     assert budget([], 1) == (0, 0.0, True)
