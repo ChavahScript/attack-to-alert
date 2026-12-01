@@ -1,0 +1,11 @@
+# Benign row traffic (SPEC 11.1 step 2): each of the 13 people makes about two requests a minute, with
+# an activity drawn by the seed from this list, taken from the benign day of DETECTION section 9.
+# Weights are guesses about a small firm and say nothing about any company.
+per_person_per_minute: 2
+new_token_after_s: 240
+clerk: {create: 12, edit: 6, submit: 12, open: 40, search: 10}
+approver: {open: 25, approve: 10, reject: 2, approve_bank_change: 1}
+auditor: {page: 12, audit: 3}
+admin: {change_role: 1, revoke_session: 1, refused_open: 20}
+dual: {create: 4, edit_of_others: 4, reject_own: 2, open: 10}
+mistakes: {missing_id: 3, other_tenant: 2, wrong_state: 2}

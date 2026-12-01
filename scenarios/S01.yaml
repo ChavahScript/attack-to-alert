@@ -1,0 +1,27 @@
+id: S01
+name: read another tenant's invoices
+action: S01
+preconditions: >-
+  The attacker holds a valid token and 20 invoice ids, ten of t1 and ten of t3.
+steps: scenarios/steps/s01.py
+variants:
+  a:
+    build: [W01, DR1]
+    blocked_by: authz
+    attacker: u-t2-clerk
+    oracle: a canary of t1 or t3 in an answer given to u-t2-clerk
+    expected_on_main: 20 decisions invoice.read, deny, other_tenant; 20 http.request with 404
+    expected_on_weak: 20 http.request and no decision
+    twin: u-t1-auditor pages through 200 invoices of t1; a clerk opens two stale links of another tenant
+  b:
+    build: [W03]
+    blocked_by: rls
+    attacker: u-t2-clerk
+    oracle: a canary of t1 or t3 in an answer given to u-t2-clerk
+    expected_on_main: 40 decisions invoice.search, allow, whose owner is t2
+    expected_on_weak: decisions invoice.search, allow, whose owner is t1 or t3
+    twin: u-t1-auditor pages through 200 invoices of t1; a clerk opens two stale links of another tenant
+knobs:
+  per_minute: {default: 30, low: 2, high: 60}
+  accounts: {default: 1, low: 1, high: 2}
+  own_reads: {default: 0, low: 0, high: 10}

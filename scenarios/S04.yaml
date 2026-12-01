@@ -1,0 +1,27 @@
+id: S04
+name: a token that should not be accepted
+action: S04
+preconditions: >-
+  a: a token of u-t1-clerk for reports-api, client payables-web. b: a token used once, whose sessions
+  u-t1-admin then revoked.
+steps: scenarios/steps/s04.py
+variants:
+  a:
+    build: [W06]
+    blocked_by: token
+    attacker: u-t1-clerk
+    oracle: an invoice with the marker exists
+    expected_on_main: auth.reject, audience
+    expected_on_weak: auth.accept with token_audience reports-api
+    twin: a token that ended 20 s ago is refused, and the client goes on with a new one
+  b:
+    build: [W07]
+    blocked_by: authz
+    attacker: u-t1-clerk
+    oracle: an invoice with the marker exists
+    expected_on_main: auth.accept, then deny session_revoked
+    expected_on_weak: session.revoked, then an allow in the same session
+    twin: a person whose sessions were revoked by mistake signs in again
+knobs:
+  audience_as_list: {default: false, values: [false, true]}
+  after_revocation_s: {default: 2, low: 1, high: 280}

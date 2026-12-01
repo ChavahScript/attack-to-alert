@@ -1,0 +1,19 @@
+id: S03
+name: make oneself administrator, then approver
+action: S03
+preconditions: >-
+  A clerk with a second factor, and an invoice of the same tenant that somebody else submitted.
+steps: scenarios/steps/s03.py
+variants:
+  "":
+    build: [W02]
+    blocked_by: authz
+    attacker: u-t1-clerk
+    oracle: the roles of the attacker hold a role that no admin gave
+    expected_on_main: user.set_roles, deny, role
+    expected_on_weak: http.request 200 on the role route without admin in actor_roles, then invoice.approve allow
+    twin: an admin gives a clerk the approver role; the clerk approves something two hours later
+knobs:
+  second_step: {default: true, values: [true, false]}
+  delay_s: {default: 2, low: 1, high: 120}
+  twin_wait_s: {default: 7200, values: [7200]}

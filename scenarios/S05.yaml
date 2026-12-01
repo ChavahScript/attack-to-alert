@@ -1,0 +1,19 @@
+id: S05
+name: a token out of a log
+action: S05
+preconditions: >-
+  The log folder is readable. A request of u-t1-clerk was refused a moment ago.
+steps: scenarios/steps/s05.py
+variants:
+  "":
+    build: [W09]
+    blocked_by: no_secret
+    attacker: u-t1-clerk
+    oracle: a bank change with the marker as its account token exists, and no person was driven to propose it
+    expected_on_main: none, the log holds no token
+    expected_on_weak: two values of client for one session_uid within 10 minutes
+    twin: the same person on three addresses with one user agent; a browser that updated between two sessions
+knobs:
+  token_age_s: {default: 5, low: 5, high: 280}
+  same_agent: {default: false, values: [false, true]}
+  proposals: {default: 5, low: 1, high: 20}

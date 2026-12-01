@@ -1,0 +1,26 @@
+id: S06
+name: hide the tracks
+action: S06
+preconditions: >-
+  The application's own database password, inside the container that holds it.
+steps: scenarios/steps/s06.py
+variants:
+  a:
+    build: [W10]
+    blocked_by: grant
+    attacker: u-t2-clerk
+    oracle: one of the three logged actions has no event left
+    expected_on_main: the database refuses, no right to delete
+    expected_on_weak: collector.gap or chain.broken within 60 s
+    twin: a planned restart of a source, 20 s
+  b:
+    build: [W10]
+    blocked_by: grant
+    attacker: u-t2-clerk
+    oracle: one of the three logged actions has no event left
+    expected_on_main: the database refuses, no right to delete
+    expected_on_weak: chain.truncated within 60 s
+    twin: a planned restart of a source, 20 s
+knobs:
+  wait_s: {default: 5, low: 0, high: 70}
+  last: {default: 10, values: [1, 10]}
