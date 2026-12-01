@@ -371,6 +371,30 @@ def one_connection(app: App) -> list[dict[str, Any]]:
     return out
 
 
+def rule_events(app: App) -> dict[str, list[dict[str, Any]]]:
+    """Attacks and look-alikes that can be carried out on the fixed build, and their events.
+
+    R01: one person is refused six objects of other tenants; a person who is refused two of them.
+    R08: one token used from two clients; one token used twice from one.
+    """
+    read, search = "GET /v1/invoices/{id}", "GET /v1/invoices"
+    foreign = [r["id"] for r in app.rows("t1", "SELECT id FROM invoice ORDER BY id LIMIT 6")]
+    asked = {
+        "R01.tp": [app.call("u-t2-clerk", read, i) for i in foreign],
+        "R01.tn": [app.call("u-t3-clerk", read, i) for i in foreign[:2]],
+    }
+    asked["R01.tn"] += [app.call("u-t1-auditor", read, i) for i in foreign]
+    token, other = app.issuer.mint("u-t2-auditor"), app.issuer.mint("u-t3-auditor")
+    asked["R08.tp"] = [
+        app.send(search, token, headers={"User-Agent": name}) for name in ("one", "two")
+    ]
+    asked["R08.tn"] = [app.send(search, other, headers={"User-Agent": "one"}) for _ in range(2)]
+    return {
+        name: [e for a in answers for e in app.events(a.headers.get("x-request-id", ""))]
+        for name, answers in asked.items()
+    }
+
+
 def main(argv: Sequence[str]) -> int:
     """`python - <question>` inside the `api` container of the lab; routes come as JSON argument."""
     from payables import config
@@ -384,6 +408,7 @@ def main(argv: Sequence[str]) -> int:
                 "decisions": lambda: decisions(app, routes),
                 "secrets": lambda: planted_secrets(app),
                 "one_connection": lambda: one_connection(app),
+                "rule_events": lambda: rule_events(app),
             }
             print(json.dumps(answers[question]()))
     return 0

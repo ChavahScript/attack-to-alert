@@ -1,0 +1,25 @@
+# Decisions on findings (docs/TESTING.md section 7, docs/GOVERNANCE.md section 5). One entry for each
+# finding: what was decided, why, by whom, from when, until when (at most 90 days).
+#
+#   - finding: vulnerability:GHSA-xxxx-xxxx-xxxx:uv.lock:package   the key that `triage` prints
+#     decision: fix | accept | not_affected
+#     reason: one sentence; for not_affected the evidence
+#     owner: role
+#     opened: 2026-12-01
+#     expires: 2027-03-01
+#
+# An entry without an owner, past its date or longer than 90 days turns the job red. So does an entry
+# that no scanner reports any more: it is removed, not kept in reserve. Acceptances are the owner's.
+decisions:
+  - finding: "secret:generic-api-key:history:docs/SPEC.md@489d596b0679"
+    decision: not_affected
+    reason: The value is a canary of the worked example in SPEC 14.4, published on purpose and accepted by nothing.
+    owner: owner
+    opened: 2026-12-01
+    expires: 2027-03-01
+  - finding: "secret:generic-api-key:history:tests/guard/test_client.py@4c1f325ad0a8"
+    decision: not_affected
+    reason: The value is the nonce of the challenge vector in SPEC 3.5; a nonce is no secret.
+    owner: owner
+    opened: 2026-12-01
+    expires: 2027-03-01

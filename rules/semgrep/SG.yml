@@ -1,0 +1,118 @@
+# The six own rules of docs/TESTING.md section 7. Written from its sentences, fitted to this code and
+# tested on tests/: SGn_bad.py must be found, SGn_good.py must not. They say nothing about other code.
+rules:
+  - id: SG1
+    message: This route answers without check(). Every protected route asks once, before it acts.
+    languages: [python]
+    severity: ERROR
+    paths: {include: [payables/]}
+    patterns:
+      - pattern: |
+          @router.$METHOD($PATH, ...)
+          def $F(...):
+              ...
+      - pattern-not: |
+          @router.$METHOD($PATH, ...)
+          def $F(...):
+              ...
+              check(...)
+              ...
+      - pattern-not: |
+          @router.$METHOD($PATH, ...)
+          def $F(...):
+              ...
+              with $X as $Y:
+                  ...
+                  check(...)
+                  ...
+
+  - id: SG2
+    message: A database connection outside the tenant helper. Routes use call.transaction().
+    languages: [python]
+    severity: ERROR
+    paths: {include: [payables/], exclude: [payables/db.py]}
+    pattern-either:
+      - pattern: psycopg.connect(...)
+      - pattern: Connection.connect(...)
+      - pattern: $X.pool.connection(...)
+      - pattern: pool.connection(...)
+
+  - id: SG3
+    message: A token is decoded or verified without pinning algorithm, audience and issuer.
+    languages: [python]
+    severity: ERROR
+    paths: {include: [payables/, idp/]}
+    pattern-either:
+      - patterns:
+          - pattern: jwt.decode(...)
+          - pattern-not: jwt.decode(..., algorithms=[...], audience=$A, issuer=$I, ...)
+      - patterns:
+          - pattern: |
+              def $F(...):
+                  ...
+          - pattern: |
+              def $F(...):
+                  ...
+                  if not $ALG.verify(...):
+                      ...
+                  ...
+          - pattern-not: |
+              def $F(...):
+                  ...
+                  for $T in (..., <... $P.audience ...>, ...):
+                      ...
+                  ...
+          - pattern-not: |
+              def $F(...):
+                  ...
+                  if <... $P.audience ...>:
+                      ...
+                  ...
+
+  - id: SG4
+    message: The tenant is set for longer than one transaction. The third argument must be true.
+    languages: [generic]
+    severity: ERROR
+    paths: {include: ["payables/*.py", "migrations/*"], exclude: [migrations/row_security_table.py]}
+    pattern-either:
+      - pattern-regex: set_config\(\s*'app\.tenant'\s*,[^(),]*,(?!\s*true\s*\))[^()]*\)
+      - pattern-regex: set_config\(\s*'app\.tenant'\s*,[^(),]*\)
+      - pattern-regex: \bSET\s+(SESSION\s+)?app\.tenant\b
+
+  - id: SG5
+    message: A request model that takes fields it does not know.
+    languages: [python]
+    severity: ERROR
+    paths: {include: [payables/, idp/]}
+    pattern-either:
+      - pattern: ConfigDict(..., extra="allow", ...)
+      - pattern: ConfigDict(..., extra="ignore", ...)
+      - patterns:
+          - pattern: |
+              class $C(BaseModel):
+                  ...
+          - metavariable-regex: {metavariable: $C, regex: ".*(Create|Edit|Set|Request|Update|Body)$"}
+          - pattern-not: |
+              class $C(BaseModel):
+                  ...
+                  model_config = ConfigDict(..., extra="forbid", ...)
+                  ...
+
+  - id: SG6
+    message: A credential, a header or a whole event is passed to a logger.
+    languages: [python]
+    severity: ERROR
+    paths: {include: [payables/, idp/, collector/, respond/, engine/]}
+    patterns:
+      - pattern: $LOG.$METHOD(..., $X, ...)
+      - metavariable-regex: {metavariable: $LOG, regex: "(?i).*log(ger|ging)?$"}
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: "^(debug|info|warning|error|critical|exception|log)$"
+      - metavariable-regex:
+          metavariable: $X
+          regex: "(?is).*(authorization|bearer|token|password|secret|cookie|credential|headers?\\b|\\bmac\\b|\\bevent\\b).*"
+      - metavariable-pattern:
+          metavariable: $X
+          patterns:
+            - pattern-not: '"..."'
