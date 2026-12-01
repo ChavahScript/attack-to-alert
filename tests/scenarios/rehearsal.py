@@ -388,7 +388,7 @@ class Rehearsal:
         return frozenset(canary_list(make_seed(1)).split())
 
     def close(self) -> None:
-        """What still waits (a probe that nobody stopped) ends, so that no thread outlives the run."""
+        """What still waits, a probe that nobody stopped, ends: no thread outlives the run."""
         self.closing = True
         for process in [p for p in self.processes if p.code is None]:
             process.step()
