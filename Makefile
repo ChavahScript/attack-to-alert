@@ -21,7 +21,7 @@ QUICK_FLAG := $(if $(QUICK),--quick,)
 FINDINGS_FLAG := $(if $(FINDINGS),--findings $(FINDINGS),)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
+.PHONY: rehearse help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
 	lab-down stop outside-in weak run row rows table kill-matrix mutants rules-check engine-diff \
 	lab-day bench-audit evasion ablate eval evidence pull-evidence status matrix trace drill-new \
 	drill-score drill-unseal contain row-security
@@ -97,6 +97,9 @@ kill-matrix:
 
 mutants:
 	$(PY) tools.mutate_authz
+
+rehearse:
+	$(PY) tools.rehearse
 
 rules-check:
 	$(PY) tools.rules_check
