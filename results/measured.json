@@ -1,0 +1,73 @@
+{
+ "commit": "78eca384f29ef58cfb27b2c6b72ca70223c5db6c",
+ "date": "2026-12-01",
+ "command": "make measure",
+ "authorization": {
+  "cases": 110592,
+  "mismatches": 0,
+  "allowed": 480,
+  "needs_human": 32
+ },
+ "collected tests": {
+  "unit": 2677,
+  "db": 526
+ },
+ "test ids of TESTING": {
+  "listed": 143,
+  "with a test": 136
+ },
+ "guard rows": {
+  "of": "GX01 to GX60",
+  "passed": 60,
+  "failed": 0,
+  "skipped": 0
+ },
+ "forged tokens refused": {
+  "of": "TX01 to TX16",
+  "passed": 16,
+  "failed": 0,
+  "skipped": 0
+ },
+ "engine mutants killed": {
+  "of": "13 planted lines",
+  "passed": 13,
+  "failed": 0,
+  "skipped": 0
+ },
+ "status mutants killed": {
+  "of": "13 planted changes",
+  "passed": 13,
+  "failed": 0,
+  "skipped": 0
+ },
+ "routes that hold under deny-all": {
+  "of": "14 routes",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0
+ },
+ "routes that hold under allow-all": {
+  "of": "14 routes",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0
+ },
+ "routes that hold without row security": {
+  "of": "14 routes",
+  "passed": 1,
+  "failed": 0,
+  "skipped": 0
+ },
+ "planted bad cases caught": {
+  "of": "the checks of nine controls",
+  "passed": 32,
+  "failed": 0,
+  "skipped": 2
+ },
+ "own patch rows that turn red": {
+  "of": "in process",
+  "passed": 15,
+  "failed": 0,
+  "skipped": 0
+ }
+}

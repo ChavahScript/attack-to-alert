@@ -96,9 +96,35 @@ With the lab, only by the owner, at a terminal, offline, with a scope signed for
 
 ## Results
 
-Filled only by commands; [docs/EVALUATION.md](docs/EVALUATION.md) says how, and what each number does not mean. `[X]` is not measured. Nothing below the line "Whole runs in one process" can be measured without the lab.
+Filled only by commands; [docs/EVALUATION.md](docs/EVALUATION.md) says how, and what each number does not mean. `[X]` is not measured. The rows after "Whole runs in one process" wait for the lab, for evidence of CI, or for a quiet machine.
 
 <!-- results: made by `make readme` -->
+
+| Result | Own | Held out (written separately, hash first) | Command |
+|---|---|---|---|
+| Authorization against a second table | 110,592 cases, 0 mismatches, 480 allowed |  | `make measure` (T2.02) |
+| Planted weaknesses W01 to W15 killed by their named test | 15 of 15 | [X] | `make kill-matrix` |
+| Planted breaks of the evidence EB1 to EB3 killed | 3 of 3 |  | `make kill-matrix` |
+| Generated mutants of the authorization killed | 319 of 324; 5 of 5 survivors explained |  | `make mutants` |
+| Guard rows as specified | 60 of 60 |  | `make measure` (T0.01) |
+| Forged tokens refused | 16 of 16 |  | `make measure` (T1.12) |
+| Engine against its oracle, four ways of delivery | 0 differences in 60,000 streams, 128,256 points |  | `make engine-oracle` |
+| Differences of RSigma and of pySigma's SQLite backend, streams in order | 0 and 0 in 3,000 streams; 196 of SQLite on equal times |  | `make engine-diff` |
+| Missed, false, when 15 percent of events come 60 to 300 s late | of 3,524 matches: engine 0, 0; before backfill 204, 0; time bins 301, 0; RSigma 0.28.0 119, 95 |  | `make engine-diff` |
+| Planted mutants of the engine, of the status function, killed | 13 of 13, 13 of 13 |  | `make measure` (T4.20, T6.03) |
+| Own patch rows whose checks turn red, in process | 15 of 15 |  | `make measure` |
+| What the six own Semgrep rules find of W01 to W15 | 5 of 15 for the right reason, 0 on clean `main` | [X] | `python -m tools.scanner_compare` |
+| Whole runs in one process, no lab | 16 of 17 rows as `weak/meta.yaml` expects |  | `make rehearse` |
+| Rows where the attack worked | [X] of 16 | [X] of 8 | `make rows QUICK=1`, `make table QUICK=1` |
+| Rows with a correct alert | [X] of 16 | [X] of 8 | `make rows QUICK=1`, `make table QUICK=1` |
+| Rows where the evidence turned red | [X] of 18 | [X] of 9 | `make rows QUICK=1`, `make table QUICK=1` |
+| Machine seconds from alert to the first request refused as revoked | [X] | [X] | `make rows QUICK=1`, `make table QUICK=1` |
+| Attacks with a correct alert in every run, at 2 alerts a lab day | [X] of 10 ([X] of 100 runs) | [X] of 6 ([X] of 18 runs) | `make eval SET=own`, `make eval SET=outside SCORE=1` |
+| False alert episodes on two test days | [X] |  | `make lab-day SEED=102` |
+| Policy statements enforced by a passing check | [X] |  | `make trace` |
+| Audit write, added milliseconds p50, p95 | [X] |  | `make bench-audit` |
+
+Counted at commit 78eca384f29e; the commits of the other files of `results/` are in LOG.md. Seeds per row: [X]. Lab: not started.
 
 <!-- end of results -->
 

@@ -178,8 +178,8 @@ def block(root: Path) -> str:
            "|---|---|---|---|"]  # fmt: skip
     out += ["| " + " | ".join(row) + " |" for row in rows(root)]
     commit = made["commit"][:12] if made else OPEN
-    out += ["", f"Counted at commit {commit}. Every other file of `results/` names its own commit"
-            " or date. Seeds per row: " + OPEN + ". Lab: not started."]  # fmt: skip
+    out += ["", f"Counted at commit {commit}; the commits of the other files of `results/` are in"
+            f" LOG.md. Seeds per row: {OPEN}. Lab: not started."]  # fmt: skip
     return "\n".join(out)
 
 
