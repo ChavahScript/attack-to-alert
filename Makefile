@@ -1,7 +1,7 @@
 # Every target is one command (docs/SPEC.md section 17). The exit codes there belong to the command:
 # make itself returns 2 whenever a recipe fails. Works with GNU Make 3.81.
 #
-# Only the owner starts, at a terminal: weak, run, row, rows, lab-up, lab-day, drill-new, contain.
+# Only the owner starts, at a terminal: weak, run, row, rows, lab-up, lab-day, contain.
 
 UV   := uv run --locked
 PY   := $(UV) python -m
@@ -12,6 +12,7 @@ ROW  ?=
 SEED ?=
 S    ?=
 SET  ?=
+SCORE ?=
 ENV  ?=
 ALERT ?=
 APPROVER ?= u-t1-admin
@@ -23,8 +24,7 @@ FINDINGS_FLAG := $(if $(FINDINGS),--findings $(FINDINGS),)
 .DEFAULT_GOAL := help
 .PHONY: rehearse help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
 	lab-down stop outside-in weak run row rows table kill-matrix mutants rules-check engine-diff \
-	lab-day bench-audit evasion ablate eval evidence pull-evidence status matrix trace drill-new \
-	drill-score drill-unseal contain row-security
+	lab-day bench-audit eval evidence pull-evidence status matrix trace contain row-security
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1 | sort | tr '\n' ' '; echo
@@ -113,14 +113,8 @@ lab-day:
 bench-audit:
 	$(PY) payables.bench_audit
 
-evasion:
-	$(PY) evalkit.evasion
-
-ablate:
-	$(PY) evalkit.ablate
-
 eval:
-	$(PY) evalkit.evaluate --set $(SET)
+	$(PY) evalkit.evaluate --set $(SET) $(if $(SCORE),--score,)
 
 evidence:
 	$(PY) assurance.collect --env $(ENV)
@@ -136,15 +130,6 @@ matrix:
 
 trace:
 	$(PY) assurance.trace_report
-
-drill-new:
-	$(PY) tools.drill new
-
-drill-score:
-	$(PY) tools.drill score
-
-drill-unseal:
-	$(PY) tools.drill unseal
 
 contain:
 	$(LAB) exec respond python -m respond.contain --alert $(ALERT) --approver $(APPROVER)

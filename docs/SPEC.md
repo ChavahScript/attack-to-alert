@@ -1731,10 +1731,12 @@ All through `make`; each target is one line of `uv run` or `docker compose` and 
 | `make kill-matrix`, `make mutants` | 8.3, 7.7 |
 | `make rules-check`, `make engine-diff` | fixtures; comparison with RSigma and pySigma |
 | `make lab-day SEED=101` | 8 hours of benign traffic |
-| `make bench-audit`, `make evasion`, `make ablate` | latency of the audit write; DETECTION sections 10 and 11 |
-| `make eval SET=own`, `make eval SET=outside` | scores; `outside` refuses without the freeze |
+| `make bench-audit` | latency of the audit write |
+| `make evasion`, `make ablate` | DETECTION sections 10 and 11; not built (PLAN section 11) |
+| `make eval SET=own`, `make eval SET=outside [SCORE=1]` | scores of detection runs; `outside` opens the set and refuses without the freeze, with `SCORE=1` it scores the runs that are there |
 | `make evidence ENV=lab`, `make pull-evidence`, `make status`, `make matrix`, `make trace` | assurance |
-| `make drill-new`, `make drill-score`, `make drill-unseal` | drills |
+| `make rehearse` | the runs of the own rows in one process, without a lab; no result of the table |
+| `make drill-new`, `make drill-score`, `make drill-unseal` | drills; with M8 |
 | `make contain ALERT=R08-000001` | propose; asks for the code |
 
 | Exit code | Meaning |

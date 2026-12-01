@@ -1,9 +1,11 @@
-"""`make eval SET=...`: the gate in front of the outside set (DETECTION section 7, step 7).
+"""`make eval SET=...`: scores, and the gate in front of the outside set (DETECTION 7, step 7).
 
-    uv run python -m evalkit.evaluate --set outside
+    uv run python -m evalkit.evaluate --set own                 the score of the detection runs
+    uv run python -m evalkit.evaluate --set outside             opens the set, once
+    uv run python -m evalkit.evaluate --set outside --score     the score of its runs
 
-Exit code 77, and nothing opened, unless `rules/R*.yml` and `engine/*.py` are the released ones and
-every delivered file has its committed hash. Each opening is a line in LOG.md. The runs themselves
+Opening: exit code 77, and nothing opened, unless `rules/R*.yml` and `engine/*.py` are the released
+ones and every delivered file has its committed hash. Each opening is a line in LOG.md. The runs themselves
 are started by the owner (`harness.run`), and scored by `evalkit.score`.
 """
 
@@ -16,15 +18,21 @@ from pathlib import Path
 
 from evalkit.freeze import CHANGED
 from evalkit.opening import Refused, open_outside
+from evalkit.runs import lines, load
 
 ROOT = Path(__file__).resolve().parents[1]
-SETS = ("outside",)
+SETS = ("own", "outside")
 
 
 def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(prog="python -m evalkit.evaluate")
     parser.add_argument("--set", choices=SETS, required=True)
-    parser.parse_args(argv)
+    parser.add_argument("--score", action="store_true", help="of runs that are there")
+    args = parser.parse_args(argv)
+    if args.set == "own" or args.score:
+        for line in lines(load(root, args.set), args.set):
+            print(line)
+        return 0
     try:
         files = open_outside(root, datetime.now(UTC).date())
     except Refused as refused:

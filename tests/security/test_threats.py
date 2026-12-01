@@ -44,13 +44,14 @@ def test_t2_18_every_row_names_a_test(rows: list[dict[str, Any]]) -> None:
     assert [r["id"] for r in rows if not named(r)] == []
 
 
-# Tests of milestones that are not finished. Nothing else may be missing, and an entry that has come
-# to exist is simply no longer needed.
-NOT_YET = {"T4.24", "T5.01", "T5.02", "T5.03", "T5.06"}
+def test_t2_18_the_count_of_the_document_is_right(capsys: pytest.CaptureFixture[str]) -> None:
+    from tools import threats
+
+    assert threats.main() == 0, capsys.readouterr().out
 
 
 def test_t2_18_every_named_test_exists(rows: list[dict[str, Any]]) -> None:
-    have = existing() | NOT_YET
+    have = existing()
     missing = {}
     for row in rows:
         ids = {f"T{a}.{b}" for a, b in named(row)}
