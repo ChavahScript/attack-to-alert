@@ -5,8 +5,8 @@
     uv run python -m evalkit.evaluate --set outside --score     the score of its runs
 
 Opening: exit code 77, and nothing opened, unless `rules/R*.yml` and `engine/*.py` are the released
-ones and every delivered file has its committed hash. Each opening is a line in LOG.md. The runs themselves
-are started by the owner (`harness.run`), and scored by `evalkit.score`.
+ones and every delivered file has its committed hash. Each opening is a line in LOG.md. The runs
+themselves are started by the owner (`harness.run`).
 """
 
 from __future__ import annotations
