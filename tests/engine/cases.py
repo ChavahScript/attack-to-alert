@@ -39,20 +39,21 @@ def events(arrivals: Iterable[Arrival], offset: int = 0) -> list[Event]:
         own = a.t if a.logged is None else a.logged
         clock = own if clock is None else max(clock, own)
         taken = own if a.logged is not None else clock
-        more = {"correlation_uid": a.group, "resource_uid": a.group, **a.more}
+        number = 1 + n if a.key is None else 100_001 + a.key
+        more: dict[str, Any] = {"correlation_uid": a.group, "resource_uid": a.group}
+        more |= {"unmapped": {"route": ROUTE}, **a.more}
         if a.value is not None:
             more["client"] = a.value
         fields = make_event(
             a.name,
             log_name=a.log,
-            sequence=n + 1,
+            sequence=number,
             time=(a.t + offset) * S,
             actor_uid=a.group,
             actor_tenant_uid="t1",
-            unmapped={"route": ROUTE},
             **more,
         )
-        fields["uid"] = event_uid(a.log, 1 + (n if a.key is None else 100_000 + a.key))
+        fields["uid"] = event_uid(a.log, number)
         fields["logged_time"] = (taken + offset) * S
         out.append(Event(fields["uid"], a.log, fields["time"], fields["logged_time"], fields))
     return out

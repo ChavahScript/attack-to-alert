@@ -30,6 +30,7 @@ def rule_text(
     report_by: Sequence[str] = (),
     service: str | None = "api",
     value_field: str = "client",
+    aliases: dict[str, dict[str, str]] | None = None,
     **top: Any,
 ) -> str:
     """A rule file in the form of SPEC 10.1."""
@@ -71,6 +72,8 @@ def rule_text(
             "group-by": list(group_by),
             "timespan": f"{window}s",
         }
+        if aliases:
+            outer["correlation"]["aliases"] = aliases
         if kind != "temporal_ordered":
             wanted = {"gte": threshold}
             if kind == "value_count":
