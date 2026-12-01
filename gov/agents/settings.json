@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(make weak:*)",
+      "Bash(make run:*)",
+      "Bash(make row:*)",
+      "Bash(make rows:*)",
+      "Bash(make lab-up:*)",
+      "Bash(make lab-day:*)",
+      "Bash(make drill-new:*)",
+      "Bash(make contain:*)",
+      "Bash(bash lab/lab_up.sh:*)",
+      "Bash(bash lab/weak.sh:*)",
+      "Bash(docker push:*)",
+      "Bash(docker login:*)",
+      "Bash(docker tag:*)",
+      "Bash(docker system prune:*)",
+      "Bash(docker container prune:*)",
+      "Bash(docker image prune:*)",
+      "Bash(docker volume prune:*)",
+      "Bash(docker network prune:*)",
+      "Bash(docker builder prune:*)",
+      "Bash(aws:*)",
+      "Bash(tofu:*)",
+      "Bash(terraform:*)",
+      "Bash(nmap:*)",
+      "Bash(tcpdump:*)",
+      "Read(./roe/scope.yaml)",
+      "Read(./lab/run/secrets/**)",
+      "Read(./lab/run/truth/**)",
+      "Read(./data/outside/**)",
+      "Read(./data/heldout/**)",
+      "Read(./.env)",
+      "Edit(./roe/scope.yaml)"
+    ],
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable"
+  }
+}

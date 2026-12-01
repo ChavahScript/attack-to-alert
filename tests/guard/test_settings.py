@@ -1,4 +1,8 @@
-"""T0.14: the deny rules of the agent settings (CLAUDE section 3, SPEC 3.6)."""
+"""T0.14: the deny rules of the agent settings (CLAUDE section 3, SPEC 3.6).
+
+`gov/agents/settings.json` holds them; the owner reads it and copies it to `.claude/settings.json`.
+Where that copy exists it is held to the same rules.
+"""
 
 from __future__ import annotations
 
@@ -8,10 +12,9 @@ from typing import Any
 
 import pytest
 
-from tests.support import ROOT, needs
+from tests.support import ROOT
 
-needs(".claude/settings.json")
-
+PROPOSED, IN_PLACE = ROOT / "gov/agents/settings.json", ROOT / ".claude/settings.json"
 OWNER_STARTS = ("weak", "run", "row", "rows", "lab-up", "lab-day", "drill-new", "contain")
 COMMANDS = (
     *(f"make {target}" for target in OWNER_STARTS),
@@ -26,9 +29,10 @@ COMMANDS = (
 )
 
 
-@pytest.fixture(scope="module")
-def permissions() -> dict[str, Any]:
-    settings = json.loads((ROOT / ".claude" / "settings.json").read_text())
+@pytest.fixture(scope="module", params=[PROPOSED, *([IN_PLACE] if IN_PLACE.exists() else [])],
+                ids=lambda path: path.parent.name)  # fmt: skip
+def permissions(request: pytest.FixtureRequest) -> dict[str, Any]:
+    settings = json.loads(request.param.read_text())
     return {**settings, **settings["permissions"]}
 
 
