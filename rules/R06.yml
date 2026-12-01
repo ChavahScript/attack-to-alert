@@ -1,0 +1,43 @@
+title: Roles of a person set
+name: roles_set
+logsource: {product: payables, service: api}
+detection:
+  roles_set:
+    activity_name: http.request
+    status_code|startswith: "2"
+    unmapped.route: "PUT /v1/users/{id}/roles"
+  condition: roles_set
+---
+title: Allowed approval
+name: approval_allowed
+logsource: {product: payables, service: api}
+detection:
+  approved:
+    activity_name: [invoice.approve, vendor.approve_bank_change]
+    decision: allow
+  condition: approved
+---
+title: Person approves soon after their roles were set
+id: 984beb53-117c-4ef6-bbb7-5384546126ab
+name: promoted_then_approves
+status: test
+description: >-
+  The roles of a person were set, by anybody, and the same person is allowed an approval within
+  15 minutes. An admin who may not approve can only do it through somebody they promote.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1098, attack.t1657]
+level: high
+correlation:
+  type: temporal_ordered
+  rules: [roles_set, approval_allowed]
+  aliases:
+    person:
+      roles_set: resource_uid
+      approval_allowed: actor_uid
+  group-by: [person]
+  timespan: 15m
+falsepositives:
+  - a new approver who starts work at once

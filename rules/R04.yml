@@ -1,0 +1,39 @@
+title: Protected request that was answered
+name: protected_request_answered
+logsource: {product: payables, service: api}
+detection:
+  answered:
+    activity_name: http.request
+    status_code|startswith: "2"
+    unmapped.protected: true
+  condition: answered
+---
+title: A decision
+name: decision_made
+logsource: {product: payables, service: api}
+detection:
+  decided:
+    decision: [allow, deny]
+  condition: decided
+---
+title: Protected route answered without a decision
+id: 132c6f64-fafd-4d95-ac3c-e1908909176c
+name: answered_without_decision
+status: test
+description: >-
+  The middleware saw a protected route answer with success, and no decision with the same request id
+  was written. The route forgot to ask. One alert per route.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+level: high
+x-absence:
+  mode: before
+  event: protected_request_answered
+  absent: decision_made
+  group-by: [correlation_uid]
+  timespan: 10s
+  report-by: [unmapped.route]
+falsepositives:
+  - a decision event that was lost between the API and the collector

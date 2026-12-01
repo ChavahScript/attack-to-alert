@@ -1,0 +1,22 @@
+title: Allowed decision on a row of another tenant
+id: 0e9d967f-b3bd-4f5d-aa01-a2521b78c907
+name: foreign_row_answered
+status: test
+description: >-
+  The API allowed a request and wrote down that the owner of what it returned is not the caller's
+  tenant. A list names every owner, so "t1,t2" for a caller of t1 matches too.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1213]
+level: critical
+logsource: {product: payables, service: api}
+detection:
+  allowed:
+    decision: allow
+  foreign:
+    resource_tenant_uid|fieldref|neq: actor_tenant_uid
+  condition: allowed and foreign
+falsepositives:
+  - none known

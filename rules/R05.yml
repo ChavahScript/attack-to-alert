@@ -1,0 +1,24 @@
+title: Roles set by somebody who is not an admin
+id: 247df53c-1d3a-4e66-9628-f8572c237e65
+name: role_granted_by_non_admin
+status: test
+description: >-
+  The route that sets roles answered with success, and the roles of the caller at the start of the
+  request do not include admin.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1098]
+level: critical
+logsource: {product: payables, service: api}
+detection:
+  roles_set:
+    activity_name: http.request
+    status_code|startswith: "2"
+    unmapped.route: "PUT /v1/users/{id}/roles"
+  by_admin:
+    actor_roles: admin
+  condition: roles_set and not by_admin
+falsepositives:
+  - none known

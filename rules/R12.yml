@@ -1,0 +1,55 @@
+title: Session revoked
+name: session_ended
+logsource: {product: payables}
+detection:
+  revoked:
+    activity_name: session.revoked
+  condition: revoked
+---
+title: Allowed decision in a session
+name: session_used
+logsource: {product: payables, service: api}
+detection:
+  allowed:
+    activity_name:
+      - invoice.search
+      - invoice.create
+      - invoice.read
+      - invoice.edit
+      - invoice.submit
+      - invoice.approve
+      - invoice.reject
+      - vendor.read
+      - vendor.propose_bank_change
+      - vendor.approve_bank_change
+      - file.link
+      - user.set_roles
+      - user.revoke_sessions
+      - audit.read
+    decision: allow
+  own_revocation:
+    activity_name: user.revoke_sessions
+    resource_uid|fieldref: actor_uid
+  condition: allowed and not own_revocation
+---
+title: Revoked session still works
+id: 1f9cd157-2c53-4961-825e-240cf020074f
+name: revoked_session_still_works
+status: test
+description: >-
+  A session was revoked, and a decision in the same session was allowed at the same time or within
+  15 minutes after it. An admin who revokes their own sessions is the one allowed decision that may
+  carry the same millisecond, so it does not count.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1550.001]
+level: critical
+correlation:
+  type: temporal_ordered
+  rules: [session_ended, session_used]
+  group-by: [session_uid]
+  timespan: 15m
+falsepositives:
+  - a request that was decided in the same millisecond in which its session was revoked

@@ -1,0 +1,38 @@
+title: Allowed create, edit or submit of an invoice
+name: invoice_touched
+logsource: {product: payables, service: api}
+detection:
+  touched:
+    activity_name: [invoice.create, invoice.edit, invoice.submit]
+    decision: allow
+  condition: touched
+---
+title: Allowed approval of an invoice
+name: invoice_approved
+logsource: {product: payables, service: api}
+detection:
+  approved:
+    activity_name: invoice.approve
+    decision: allow
+  condition: approved
+---
+title: One person touches and approves one invoice
+id: 40386fba-7014-4b0e-b3de-3e9657e84654
+name: maker_approves
+status: test
+description: >-
+  The person whose create, edit or submit of an invoice was allowed is also allowed to approve it
+  within a day. Maker-checker forbids it.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1565.001, attack.t1657]
+level: high
+correlation:
+  type: temporal_ordered
+  rules: [invoice_touched, invoice_approved]
+  group-by: [actor_uid, resource_uid]
+  timespan: 24h
+falsepositives:
+  - none known

@@ -1,0 +1,32 @@
+title: Refused read of another tenant's object
+name: refused_other_tenant
+logsource: {product: payables, service: api}
+detection:
+  refused:
+    decision: deny
+    status_detail: other_tenant
+  missing_id:
+    resource_tenant_uid: "-"
+  condition: refused and not missing_id
+---
+title: Many refusals for other tenants' objects by one person
+id: 99c1dedb-ae76-4bdf-94ed-3f62611b87c0
+name: cross_tenant_probe
+status: test
+description: >-
+  One person is refused five objects of other tenants within a minute. An id that does not exist
+  has the owner "-" and does not count.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1213]
+level: medium
+correlation:
+  type: event_count
+  rules: [refused_other_tenant]
+  group-by: [actor_uid]
+  timespan: 60s
+  condition: {gte: 5}
+falsepositives:
+  - a person who opens a list of old links after changing firms

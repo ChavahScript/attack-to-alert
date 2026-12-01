@@ -1,0 +1,17 @@
+title: A source went silent
+id: b3f39a6c-e638-4060-8ea6-1ffe532445ff
+name: source_silent
+status: test
+description: >-
+  No event and no heartbeat from a source for more than 60 seconds. Heartbeats come every 10 seconds.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1685]
+level: high
+x-silence:
+  sources: [api, idp, respond, collector]
+  limit: 60
+falsepositives:
+  - a planned restart that takes longer than a minute

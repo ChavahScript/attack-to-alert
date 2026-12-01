@@ -1,0 +1,35 @@
+title: Containment of a user approved
+name: containment_approved
+logsource: {product: payables, service: respond}
+detection:
+  approved:
+    activity_name: respond.approved
+  condition: approved
+---
+title: Session of a user revoked
+name: session_revoked
+logsource: {product: payables}
+detection:
+  revoked:
+    activity_name: session.revoked
+  condition: revoked
+---
+title: Approved containment was not carried out
+id: e0aa5212-c473-4c30-9132-071a2441d4e7
+name: containment_not_carried_out
+status: test
+description: >-
+  A containment of a user was approved, and no session of that user was revoked within a minute.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+level: high
+x-absence:
+  mode: after
+  event: containment_approved
+  absent: session_revoked
+  group-by: [resource_uid]
+  timespan: 60s
+falsepositives:
+  - a revocation that takes longer than a minute

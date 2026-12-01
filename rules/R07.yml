@@ -1,0 +1,23 @@
+title: Token for another audience or client accepted
+id: d5409851-fc1e-4daf-acb5-b57cefd9d8b1
+name: token_for_someone_else
+status: test
+description: >-
+  The token step accepted a token whose audience is not this API or whose client is not one of its
+  two clients.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1550.001]
+level: critical
+logsource: {product: payables, service: api}
+detection:
+  accepted:
+    activity_name: auth.accept
+  ours:
+    unmapped.token_audience: payables-api
+    unmapped.token_client: [payables-web, payables-cli]
+  condition: accepted and not ours
+falsepositives:
+  - a new client that was registered without changing this rule

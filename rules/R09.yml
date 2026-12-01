@@ -1,0 +1,20 @@
+title: Audit events missing, changed or cut off
+id: 419a4cd2-bf75-4029-a349-65534f70fb41
+name: audit_gap
+status: test
+description: >-
+  The collector found a missing sequence number, a hash that does not match, or an end that lies
+  before what it has already read or anchored. The source is in resource_uid.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1070, attack.t1685]
+level: critical
+logsource: {product: payables, service: collector}
+detection:
+  found:
+    activity_name: [collector.gap, chain.broken, chain.truncated]
+  condition: found
+falsepositives:
+  - a database restored from a backup while the collector keeps its position

@@ -1,0 +1,29 @@
+title: Token accepted
+name: token_accepted
+logsource: {product: payables, service: api}
+detection:
+  accepted:
+    activity_name: auth.accept
+  condition: accepted
+---
+title: One session used from two clients
+id: 0e792f9a-c049-444e-b748-5b5633288f8b
+name: one_session_two_clients
+status: test
+description: >-
+  Tokens of one session were accepted from two different client programs within ten minutes. The
+  client is a keyed hash of the user agent.
+author: Attack-to-Alert
+license: MIT
+date: 2026-12-01
+references: [docs/DETECTION.md]
+tags: [attack.t1550.001, attack.t1552.001]
+level: high
+correlation:
+  type: value_count
+  rules: [token_accepted]
+  group-by: [session_uid]
+  timespan: 10m
+  condition: {field: client, gte: 2}
+falsepositives:
+  - a browser that updates itself in the middle of a session
