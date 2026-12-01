@@ -1,0 +1,13 @@
+diff --git a/payables/routes.py b/payables/routes.py
+index 1496f98..1a05198 100644
+--- a/payables/routes.py
++++ b/payables/routes.py
+@@ -241,7 +241,7 @@ def link_file(call: CallDep, id: m.ObjectId) -> Any:
+ def set_roles(call: CallDep, id: m.ObjectId, body: m.RolesSet) -> Any:
+     with call.transaction() as tx:
+         resource, row = _load(tx, "user", id, subject=id)
+-        check(call.principal, "user.set_roles", resource, tx, changed=sorted(body.roles))
++        check(call.principal, "invoice.create", Resource("tenant", tx.tenant, id=id), tx)
+         row = _found(row)
+         return change(
+             tx,

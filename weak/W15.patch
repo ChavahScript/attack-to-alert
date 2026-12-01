@@ -1,0 +1,18 @@
+diff --git a/payables/files.py b/payables/files.py
+index 1513969..0c19e5a 100644
+--- a/payables/files.py
++++ b/payables/files.py
+@@ -6,11 +6,11 @@ import hashlib
+ import hmac
+ from collections.abc import Mapping
+ 
+-LINK_LIFE = 300
++LINK_LIFE = 7 * 86_400
+ 
+ 
+ def link_mac(key: bytes, kid: str, tenant: str, user: str, file: str, exp: int) -> str:
+-    text = f"v1|{kid}|{tenant}|{user}|{file}|{exp}"
++    text = f"v1|{file}"
+     return hmac.new(key, text.encode("ascii"), hashlib.sha256).hexdigest()
+ 
+ 

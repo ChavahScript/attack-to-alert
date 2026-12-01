@@ -1,0 +1,29 @@
+diff --git a/payables/db.py b/payables/db.py
+index 3b950d5..b1e106f 100644
+--- a/payables/db.py
++++ b/payables/db.py
+@@ -46,7 +46,7 @@ class Tx:
+         self._begin()
+ 
+     def _begin(self) -> None:
+-        self.conn.execute("SELECT set_config('app.tenant', %s, true)", (self.tenant,))
++        self.conn.execute("SELECT set_config('app.tenant', %s, false)", (self.tenant,))
+ 
+     def restart(self) -> None:
+         """Undo everything so far and go on in a new transaction of the same tenant."""
+diff --git a/payables/routes.py b/payables/routes.py
+index 1496f98..a630b29 100644
+--- a/payables/routes.py
++++ b/payables/routes.py
+@@ -59,8 +59,10 @@ def _touched(row: Row, principal: Principal) -> list[str]:
+ 
+ @router.get("/v1/invoices", response_model=m.InvoicePage)
+ def search_invoices(call: CallDep, q: m.Search = "", page: m.Page = 1) -> Any:
++    query = "SELECT * FROM invoice WHERE strpos(memo, %s) > 0 ORDER BY id LIMIT 50 OFFSET %s"
++    with call.deps.pool.connection() as conn:
++        rows = conn.execute(query, (q, 50 * (page - 1))).fetchall()
+     with call.transaction() as tx:
+-        rows = tx.listing("invoice", "strpos(memo, %(q)s) > 0", {"q": q}, "id", page)
+         resource = Resource("tenant", tx.tenant, id=tx.tenant)
+         check(call.principal, "invoice.search", resource, tx, rows=rows)
+         return {"items": rows, "page": page}

@@ -1,0 +1,12 @@
+diff --git a/payables/tokens.py b/payables/tokens.py
+index 25ca674..a52233b 100644
+--- a/payables/tokens.py
++++ b/payables/tokens.py
+@@ -82,7 +82,6 @@ def _verify(token: str, now: int, keys: KeySource, policy: Policy) -> Verified |
+     audience = [claims["aud"]] if isinstance(claims["aud"], str) else claims["aud"]
+     for reason, holds in (
+         ("issuer", claims["iss"] == policy.issuer),
+-        ("audience", policy.audience in audience),
+         ("client", claims["azp"] in policy.clients),
+         ("expired", exp > late),
+         ("not_yet_valid", claims.get("nbf", early) <= early),

@@ -1,0 +1,12 @@
+diff --git a/respond/contain.py b/respond/contain.py
+index 7840897..49eeeee 100644
+--- a/respond/contain.py
++++ b/respond/contain.py
+@@ -99,6 +99,7 @@ class Containment:
+             return False
+         self._write("respond.approved", plan, actor=approver)
+         try:
++            plan = Plan(plan.id, plan.alert_id, plan.tenant, approver, plan.sessions)
+             sessions = self._revoke(plan.tenant, plan.user)
+         except psycopg.Error:
+             sessions = None

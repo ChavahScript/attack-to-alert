@@ -1,0 +1,14 @@
+diff --git a/payables/routes.py b/payables/routes.py
+index 1496f98..9fbc998 100644
+--- a/payables/routes.py
++++ b/payables/routes.py
+@@ -93,8 +93,7 @@ def create_invoice(call: CallDep, body: m.InvoiceCreate) -> Any:
+ @router.get("/v1/invoices/{id}", response_model=m.Invoice)
+ def read_invoice(call: CallDep, id: m.ObjectId) -> Any:
+     with call.transaction() as tx:
+-        resource, row = _load(tx, "invoice", id)
+-        check(call.principal, "invoice.read", resource, tx)
++        _, row = _load(tx, "invoice", id)
+         return _found(row)
+ 
+ 

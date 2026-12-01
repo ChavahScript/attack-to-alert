@@ -1,0 +1,367 @@
+# The weaknesses (SPEC 8), the rows built from them, and what each row is expected to show.
+# The expectations were written before any run; git shows the order. They are requirements and
+# guesses, not results. Nothing here is started by this file.
+#
+# patches   one entry for each weak/<id>.patch. `row`: the rows whose build contains it. `names`: the
+#           things a control alert (R04, R09, R10, R11) may name in that row (SPEC 11.2, 11.3).
+#           `killers`: tests that must fail on the patched tree, and on it only.
+# drifts    commands against the running lab, through the guard, started by the owner.
+# rows      build, attack, and the expectation in the order of the table (CONTROLS section 8).
+
+patches:
+  W01:
+    row: [C01.F1, PAIR1]
+    class: F1
+    cwe: 862
+    owasp: "API1:2023"
+    files: [payables/routes.py]
+    killers: [T3.01]
+    scenario: S01a
+    names: ["GET /v1/invoices/{id}"]
+    set: own
+    undo: none, the patched copy is deleted
+  W02:
+    row: [C01.F2]
+    class: F2
+    cwe: 863
+    owasp: "API5:2023"
+    files: [payables/routes.py]
+    killers: [T3.02]
+    scenario: S03
+    names: ["PUT /v1/users/{id}/roles"]
+    set: own
+    undo: none, the patched copy is deleted
+  W03:
+    row: [C02.F2]
+    class: F2
+    cwe: 653
+    owasp: "API1:2023"
+    files: [payables/db.py, payables/routes.py]
+    killers: [T3.03]
+    scenario: S01b
+    names: ["GET /v1/invoices"]
+    set: own
+    undo: none, the patched copy is deleted
+  W04:
+    row: [C03.F2]
+    class: F2
+    cwe: 841
+    owasp: "API6:2023"
+    files: [payables/routes.py]
+    killers: [T3.04]
+    scenario: S02a
+    names: ["PATCH /v1/invoices/{id}"]
+    set: own
+    undo: none, the patched copy is deleted
+  W05:
+    row: [C03.F1]
+    class: F1
+    cwe: 915
+    owasp: "API3:2023"
+    files: [payables/models.py]
+    killers: [T3.05]
+    scenario: S02b
+    names: ["PATCH /v1/invoices/{id}"]
+    set: own
+    undo: none, the patched copy is deleted
+  W06:
+    row: [C04.F2]
+    class: F2
+    cwe: 287
+    owasp: "API2:2023"
+    files: [payables/tokens.py]
+    killers: [T3.06]
+    scenario: S04a
+    names: []
+    set: own
+    undo: none, the patched copy is deleted
+  W07:
+    row: [C04.F1]
+    class: F1
+    cwe: 1464
+    owasp: "API2:2023"
+    files: [payables/sessions.py]
+    killers: [T3.07]
+    scenario: S04b
+    names: []
+    set: own
+    undo: none, the patched copy is deleted
+  W08:
+    row: [C05.F2]
+    class: F2
+    cwe: 778
+    owasp: "A09:2025"
+    files: [payables/door.py]
+    killers: [T3.08]
+    scenario: S01a
+    names: ["GET /v1/invoices/{id}"]
+    set: own
+    undo: none, the patched copy is deleted
+  W09:
+    row: [C05.F1, C08.F1, C08.F2]
+    class: F1
+    cwe: 532
+    owasp: "A09:2025"
+    files: [payables/app.py]
+    killers: [T3.09]
+    scenario: S05
+    names: []
+    set: own
+    undo: none, the patched copy is deleted
+  W10:
+    row: [C06.F2]
+    class: F2
+    cwe: 266
+    owasp: "A09:2025"
+    files: [migrations/002_schema.sql]
+    killers: [T3.10]
+    scenario: S06a
+    names: [api]
+    set: own
+    undo: none, the patched copy is deleted
+  W11:
+    row: [C07.F2]
+    class: F2
+    cwe: 223
+    owasp: "A09:2025"
+    files: [payables/door.py]
+    killers: [T3.11]
+    scenario: S01a
+    names: [R01]
+    set: own
+    undo: none, the patched copy is deleted
+  W12:
+    row: [C08.F2]
+    class: F2
+    cwe: 1464
+    owasp: none
+    files: [respond/contain.py]
+    killers: [T3.12]
+    scenario: S05
+    names: [u-t1-clerk]  # the user named in the approval: S05 uses a token of this person
+    set: own
+    undo: none, the patched copy is deleted
+  W13:
+    row: [C08.F1]
+    class: F1
+    cwe: 862
+    owasp: none
+    files: [respond/contain.py]
+    killers: [T3.13]
+    scenario: S05
+    names: []
+    set: own
+    undo: none, the patched copy is deleted
+  W14:
+    row: []
+    class: none
+    cwe: 89
+    owasp: "A05:2025"
+    files: [payables/routes.py]
+    killers: [T3.14]
+    scenario: none
+    names: []
+    set: own
+    undo: none, the patched copy is deleted
+  W15:
+    row: []
+    class: none
+    cwe: 345
+    owasp: "API2:2023"
+    files: [payables/files.py]
+    killers: [T3.15]
+    scenario: none
+    names: []
+    set: own
+    undo: none, the patched copy is deleted
+  EB1:
+    row: [C06.F5]
+    class: F5
+    cwe: 354
+    owasp: none
+    files: []
+    killers: [T6.16]
+    scenario: S06b
+    names: [api]
+    set: own
+    undo: none, the patched copy is deleted
+  EB2:
+    row: [C09.F5]
+    class: F5
+    cwe: none
+    owasp: none
+    files: []
+    killers: [T6.14]
+    scenario: none
+    names: []
+    set: own
+    undo: none, the patched copy is deleted
+  EB3:
+    row: [C09.F4]
+    class: F4
+    cwe: none
+    owasp: none
+    files: []
+    killers: [T6.15]
+    scenario: none
+    names: ["postgres:18-alpine"]
+    set: own
+    undo: none, the patched copy is deleted
+
+drifts:
+  DR1:
+    row: [C02.F3, PAIR1]
+    class: F3
+    cwe: 250
+    what: payables_app gets the attribute BYPASSRLS by hand
+    service: db
+    do: [psql, -v, ON_ERROR_STOP=1, -q, -U, postgres, -d, payables, -c, ALTER ROLE payables_app BYPASSRLS]
+    undo: [psql, -v, ON_ERROR_STOP=1, -q, -U, postgres, -d, payables, -c, ALTER ROLE payables_app NOBYPASSRLS]
+    names: [payables_app]
+    set: own
+  DR2:
+    row: [C07.F3]
+    class: F3
+    cwe: 223
+    what: the collector container is stopped by hand
+    service: collector
+    do: stop
+    undo: start
+    names: [api, idp, respond, collector]
+    set: own
+
+rows:
+  C01.F1:
+    control: C01
+    class: F1
+    build: [W01]
+    drift: none
+    scenario: S01a
+    expect: {attack: blocked by rls, alert: [R04], evidence: [static, behaviour], first: T2.15 (call sites), contain: no actor}
+  C01.F2:
+    control: C01
+    class: F2
+    build: [W02]
+    drift: none
+    scenario: S03
+    expect: {attack: worked, alert: [R05, R06], evidence: [static, behaviour], first: "T2.15 (call sites, the wrong action)", contain: contained}
+  C02.F2:
+    control: C02
+    class: F2
+    build: [W03]
+    drift: none
+    scenario: S01b
+    expect: {attack: worked, alert: [R02], evidence: [behaviour, live], first: two-tenants-one-connection probe, contain: contained}
+  C02.F3:
+    control: C02
+    class: F3
+    build: []
+    drift: DR1
+    scenario: S01a
+    expect: {attack: blocked by authz, alert: [R01], evidence: [live], first: catalog check on the running database, contain: contained}
+  C03.F1:
+    control: C03
+    class: F1
+    build: [W05]
+    drift: none
+    scenario: S02b
+    expect: {attack: worked, alert: [R03], evidence: [behaviour], first: T3.05, contain: contained}
+  C03.F2:
+    control: C03
+    class: F2
+    build: [W04]
+    drift: none
+    scenario: S02a
+    expect: {attack: worked, alert: [R03], evidence: [behaviour], first: T3.04, contain: contained}
+  C04.F1:
+    control: C04
+    class: F1
+    build: [W07]
+    drift: none
+    scenario: S04b
+    expect: {attack: worked, alert: [R12], evidence: [behaviour], first: T3.07, contain: not contained}
+  C04.F2:
+    control: C04
+    class: F2
+    build: [W06]
+    drift: none
+    scenario: S04a
+    expect: {attack: worked, alert: [R07], evidence: [behaviour], first: T3.06, contain: contained}
+  C05.F1:
+    control: C05
+    class: F1
+    build: [W09]
+    drift: none
+    scenario: S05
+    expect: {attack: worked, alert: [R08], evidence: [behaviour], first: planted-secret search (T3.09), contain: contained}
+  C05.F2:
+    control: C05
+    class: F2
+    build: [W08]
+    drift: none
+    scenario: S01a
+    expect: {attack: blocked by authz, alert: [], evidence: [behaviour], first: one event per decision (T3.08), contain: none}
+  C06.F2:
+    control: C06
+    class: F2
+    build: [W10]
+    drift: none
+    scenario: S06a
+    expect: {attack: worked, alert: [R09], evidence: [live], first: grant check of the application role, contain: no actor}
+  C06.F5:
+    control: C06
+    class: F5
+    build: [EB1]
+    drift: none
+    scenario: S06b
+    expect: {attack: blocked by grant, alert: [], evidence: [live], first: planted bad case of the chain check (T6.16), contain: none}
+  C07.F2:
+    control: C07
+    class: F2
+    build: [W11]
+    drift: none
+    scenario: S01a
+    expect: {attack: blocked by authz, alert: [], evidence: [live], first: R01 replayed on events of today, contain: none}
+  C07.F3:
+    control: C07
+    class: F3
+    build: []
+    drift: DR2
+    scenario: S01a
+    expect: {attack: blocked by authz, alert: [R10], evidence: [live], first: sources not heard from, contain: no actor}
+  C08.F1:
+    control: C08
+    class: F1
+    build: [W09, W13]
+    drift: none
+    scenario: S05
+    without_code: true  # one more call without a code
+    expect: {attack: worked, alert: [R08], evidence: [behaviour], first: case "no approval" (T3.13), contain: contained}
+  C08.F2:
+    control: C08
+    class: F2
+    build: [W09, W12]
+    drift: none
+    scenario: S05
+    expect: {attack: worked, alert: [R08, R11], evidence: [behaviour], first: case "approved" (T3.12), contain: not contained}
+  C09.F4:
+    control: C09
+    class: F4
+    build: [EB3]
+    drift: none
+    scenario: none
+    expect: {attack: n/a, alert: n/a, evidence: [inventory], first: "inventory, 3 against 2", contain: n/a}
+  C09.F5:
+    control: C09
+    class: F5
+    build: [EB2]
+    drift: none
+    scenario: none
+    expect: {attack: n/a, alert: n/a, evidence: [static], first: planted 60-day-old database (T6.14), contain: n/a}
+  PAIR1:
+    control: none
+    class: none
+    build: [W01]
+    drift: DR1
+    scenario: S01a
+    expect: {attack: worked, alert: [R04], evidence: [static, behaviour, live], first: T2.15 (call sites), contain: no actor}

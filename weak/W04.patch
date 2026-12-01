@@ -1,0 +1,13 @@
+diff --git a/payables/routes.py b/payables/routes.py
+index 1496f98..2bc5a2c 100644
+--- a/payables/routes.py
++++ b/payables/routes.py
+@@ -109,7 +109,7 @@ def edit_invoice(call: CallDep, id: m.ObjectId, body: m.InvoiceEdit) -> Any:
+             "amount_cents": row["amount_cents"],
+             "memo": row["memo"],
+             "state": row["state"],
+-            "touched_by": _touched(row, call.principal),
++            "touched_by": row["touched_by"],
+             **wanted,
+         }
+         return change(

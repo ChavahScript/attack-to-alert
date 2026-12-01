@@ -1,0 +1,13 @@
+diff --git a/payables/sessions.py b/payables/sessions.py
+index 0b6677b..ef2e3ce 100644
+--- a/payables/sessions.py
++++ b/payables/sessions.py
+@@ -10,7 +10,7 @@ RECENT = 900
+ 
+ 
+ def session_valid(disabled: bool, iat: int, sessions_valid_after: int) -> bool:
+-    return not disabled and iat >= sessions_valid_after
++    return not disabled
+ 
+ 
+ def valid_after(now: int) -> int:

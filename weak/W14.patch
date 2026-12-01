@@ -1,0 +1,13 @@
+diff --git a/payables/routes.py b/payables/routes.py
+index 1496f98..b473586 100644
+--- a/payables/routes.py
++++ b/payables/routes.py
+@@ -60,7 +60,7 @@ def _touched(row: Row, principal: Principal) -> list[str]:
+ @router.get("/v1/invoices", response_model=m.InvoicePage)
+ def search_invoices(call: CallDep, q: m.Search = "", page: m.Page = 1) -> Any:
+     with call.transaction() as tx:
+-        rows = tx.listing("invoice", "strpos(memo, %(q)s) > 0", {"q": q}, "id", page)
++        rows = tx.listing("invoice", f"strpos(memo, '{q}') > 0", {}, "id", page)
+         resource = Resource("tenant", tx.tenant, id=tx.tenant)
+         check(call.principal, "invoice.search", resource, tx, rows=rows)
+         return {"items": rows, "page": page}

@@ -1,0 +1,13 @@
+diff --git a/payables/door.py b/payables/door.py
+index 95909d7..d38d868 100644
+--- a/payables/door.py
++++ b/payables/door.py
+@@ -211,6 +211,8 @@ def refuse(tx: Tx, reason: str) -> None:
+     refused = Refused(reason)
+     if tx.decided is None:
+         raise RuntimeError("no decision was asked for")
++    if tx.decided["activity_name"] == "invoice.read":  # stale links fill the audit table
++        raise refused
+     tx.restart()
+     tx.append(
+         tx.decided

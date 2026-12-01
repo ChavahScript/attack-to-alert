@@ -1,0 +1,13 @@
+diff --git a/payables/door.py b/payables/door.py
+index 95909d7..c7f96b8 100644
+--- a/payables/door.py
++++ b/payables/door.py
+@@ -217,7 +217,7 @@ def refuse(tx: Tx, reason: str) -> None:
+         | {
+             "status": "Failure",
+             "status_code": str(refused.status),
+-            "status_detail": reason,
++            "status_detail": reason.replace("other_tenant", "tenant_mismatch"),
+             "decision": "deny",
+             "count": 0,
+         }

@@ -1,0 +1,13 @@
+diff --git a/payables/app.py b/payables/app.py
+index df490fc..17c99ac 100644
+--- a/payables/app.py
++++ b/payables/app.py
+@@ -113,6 +113,8 @@ class Door:
+         try:
+             answer = await self._answer(scope, receive, call, protected)
+             self._log(call, route, answer.status)
++            if answer.status >= 400:
++                self._deps.log.info("refused headers=%s", _headers(scope, b"authorization"))
+             await to_thread.run_sync(self._record, call, route, protected, object_id, answer.status)
+         except Exception as error:
+             self._crash(call, route, error)
