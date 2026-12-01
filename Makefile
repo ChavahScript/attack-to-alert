@@ -5,6 +5,8 @@
 
 UV   := uv run --locked
 PY   := $(UV) python -m
+MODULES := assurance collector engine evalkit harness idp lab migrations payables respond roe \
+	scenarios tools witness
 LAB  := docker compose -f lab/compose.yaml -p a2a --profile lab
 ROW  ?=
 SEED ?=
@@ -38,7 +40,7 @@ lint:
 	$(UV) ruff check . && $(UV) ruff format --check .
 
 types:
-	$(UV) mypy payables idp collector respond migrations tools
+	$(UV) mypy $(MODULES)
 
 verify-sources:
 	$(PY) tools.verify_sources
