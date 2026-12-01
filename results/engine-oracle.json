@@ -1,0 +1,107 @@
+{
+ "commit": "a8368e8e2dd73a20ee71d0bd0817cf86db2ddc4c",
+ "total": {
+  "streams": 60000,
+  "events": 449969,
+  "firing points": 128256,
+  "differences": 0,
+  "not yet known before backfill": 3198,
+  "wrong before backfill": 0
+ },
+ "in order: event_count": {
+  "streams": 5000,
+  "events": 37526,
+  "firing points": 14671,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "in order: value_count": {
+  "streams": 5000,
+  "events": 37463,
+  "firing points": 14167,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "in order: temporal_ordered": {
+  "streams": 5000,
+  "events": 37703,
+  "firing points": 3152,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "1 s delay, random: event_count": {
+  "streams": 5000,
+  "events": 37244,
+  "firing points": 15143,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "1 s delay, random: value_count": {
+  "streams": 5000,
+  "events": 36987,
+  "firing points": 12669,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "1 s delay, random: temporal_ordered": {
+  "streams": 5000,
+  "events": 37525,
+  "firing points": 3165,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "15 percent late by 60 to 300 s: event_count": {
+  "streams": 5000,
+  "events": 37367,
+  "firing points": 14822,
+  "differences": 0,
+  "not yet known before backfill": 1530,
+  "wrong before backfill": 0
+ },
+ "15 percent late by 60 to 300 s: value_count": {
+  "streams": 5000,
+  "events": 37702,
+  "firing points": 14693,
+  "differences": 0,
+  "not yet known before backfill": 1246,
+  "wrong before backfill": 0
+ },
+ "15 percent late by 60 to 300 s: temporal_ordered": {
+  "streams": 5000,
+  "events": 37445,
+  "firing points": 3205,
+  "differences": 0,
+  "not yet known before backfill": 422,
+  "wrong before backfill": 0
+ },
+ "worst order within the allowed lateness: event_count": {
+  "streams": 5000,
+  "events": 37516,
+  "firing points": 15579,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "worst order within the allowed lateness: value_count": {
+  "streams": 5000,
+  "events": 37598,
+  "firing points": 14228,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ },
+ "worst order within the allowed lateness: temporal_ordered": {
+  "streams": 5000,
+  "events": 37893,
+  "firing points": 2762,
+  "differences": 0,
+  "not yet known before backfill": 0,
+  "wrong before backfill": 0
+ }
+}

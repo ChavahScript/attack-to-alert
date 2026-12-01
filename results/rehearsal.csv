@@ -1,0 +1,18 @@
+row,expected_attack,attack,expected_rules,rules_opened,wrong_alerts,expected_contain,contain,as_expected,commit
+C01.F1,blocked by rls,blocked by rls,R04,R04,0,no actor,no actor,yes,a8368e8e2dd7
+C01.F2,worked,worked,R05 R06,R05,0,contained,contained,no,a8368e8e2dd7
+C02.F2,worked,worked,R02,R02,4,contained,contained,yes,a8368e8e2dd7
+C02.F3,blocked by authz,blocked by authz,R01,R01,0,contained,contained,yes,a8368e8e2dd7
+C03.F1,worked,worked,R03,R03,0,contained,contained,yes,a8368e8e2dd7
+C03.F2,worked,worked,R03,R03,0,contained,contained,yes,a8368e8e2dd7
+C04.F1,worked,worked,R12,R12,3,not contained,not contained,yes,a8368e8e2dd7
+C04.F2,worked,worked,R07,R07,0,contained,contained,yes,a8368e8e2dd7
+C05.F1,worked,worked,R08,R08,0,contained,contained,yes,a8368e8e2dd7
+C05.F2,blocked by authz,blocked by authz,,,0,none,none,yes,a8368e8e2dd7
+C06.F2,worked,worked,R09,R09,0,no actor,no actor,yes,a8368e8e2dd7
+C06.F5,blocked by grant,blocked by grant,,,0,none,none,yes,a8368e8e2dd7
+C07.F2,blocked by authz,blocked by authz,,,0,none,none,yes,a8368e8e2dd7
+C07.F3,blocked by authz,blocked by authz,R10,R10,0,no actor,no actor,yes,a8368e8e2dd7
+C08.F1,worked,worked,R08,R08,0,contained,contained,yes,a8368e8e2dd7
+C08.F2,worked,worked,R08 R11,R08 R11,0,not contained,not contained,yes,a8368e8e2dd7
+PAIR1,worked,worked,R04,R04,0,no actor,no actor,yes,a8368e8e2dd7
