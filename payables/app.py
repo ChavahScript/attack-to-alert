@@ -54,9 +54,9 @@ def create_app(deps: Deps) -> FastAPI:
         redoc_url=None,
         redirect_slashes=False,
     )
-    for part in all_routers(deps):
-        app.include_router(part)
-    templates = [r for part in all_routers(deps) for r in part.routes if isinstance(r, APIRoute)]
+    # Flat, so that `app.routes` is the inventory: one entry for each route and no other path.
+    app.router.routes[:] = [route for part in all_routers(deps) for route in part.routes]
+    templates = [route for route in app.routes if isinstance(route, APIRoute)]
     app.add_exception_handler(Refused, _refused)
     app.add_exception_handler(Answer, _refused)
     app.add_exception_handler(RequestValidationError, _invalid)

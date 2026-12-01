@@ -282,7 +282,6 @@ def read_audit(call: CallDep, page: m.Page = 1) -> Any:
         return {"items": [row["event"] for row in rows], "page": page}
 
 
-PROTECTED = len(router.routes)
 public = APIRouter(responses={s: {"model": m.Error} for s in (404, 422, 500)})
 
 
