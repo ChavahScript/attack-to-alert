@@ -1,0 +1,97 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.13.8
+      - run: uv sync --locked
+      - run: make lint
+      - run: make types
+
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      # Fewer collected tests than this means that the run looked at too little. Raised by hand.
+      FLOOR: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.13.8
+      - run: uv sync --locked
+      - name: collected tests are above the floor
+        run: |
+          count=$(uv run --locked pytest --collect-only -q -m unit | grep -c '::' || true)
+          echo "collected $count, floor $FLOOR"
+          test "$count" -ge "$FLOOR"
+      - run: uv run --locked pytest -q -m unit --hypothesis-profile=ci
+
+  db:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+        env:
+          # A throwaway server that dies with this job.
+          POSTGRES_PASSWORD: throwaway-server-of-this-job
+        ports:
+          - 127.0.0.1:5434:5432
+        options: >-
+          --health-cmd "pg_isready -q -U postgres" --health-interval 2s --health-timeout 2s
+          --health-retries 30
+    env:
+      A2A_ADMIN_DSN: host=127.0.0.1 port=5434 user=postgres dbname=postgres password=throwaway-server-of-this-job
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.13.8
+      - run: uv sync --locked
+      - name: row security as specified, 8 tenant tables seen
+        run: make row-security
+      - run: uv run --locked pytest -q -m db --hypothesis-profile=ci
+
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.13.8
+      - run: uv sync --locked
+      - run: make verify-sources

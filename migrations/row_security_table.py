@@ -3,7 +3,7 @@
     make dev-up && uv run python -m migrations.row_security_table
 
 Exit code 0 when every line is as the specification says. The database is made and dropped here.
-The line for DR1 grants and withdraws BYPASSRLS on a scratch role, never on `payables_app`.
+The last line gives BYPASSRLS to a scratch role made for it, never to a role of the application.
 """
 
 from __future__ import annotations
@@ -51,6 +51,19 @@ _INSERT = (
     "INSERT INTO invoice (tenant, id, vendor_id, amount_cents, memo, state, touched_by) "
     "VALUES (%s, %s, %s, 1, 'm', 'draft', '{u}')"
 )
+
+
+def _tenant_tables(conn: Connection) -> set[str]:
+    rows = conn.execute(
+        """
+        SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'tenant' AND NOT a.attisdropped
+        WHERE n.nspname = 'public' AND c.relkind = 'r'
+          AND c.relrowsecurity AND c.relforcerowsecurity
+          AND (SELECT count(*) FROM pg_policy p WHERE p.polrelid = c.oid) = 1
+        """
+    )
+    return {row[0] for row in rows}
 
 
 def _counts(conn: Connection) -> dict[str, int]:
@@ -143,6 +156,9 @@ def run(admin_dsn: str, passwords: dict[str, str]) -> bool:
     try:
         with psycopg.connect(dsn) as admin:
             print(admin.execute("SELECT version()").fetchone())
+            seen = _tenant_tables(admin)
+            print(f"{len(seen)} tables with a tenant column, forced row security and one policy")
+            results.append(seen == set(TENANT_TABLES))
             admin.execute(_ROWS)
             admin.commit()
             app = role_dsn(dsn, "payables_app", passwords["payables_app"])
@@ -162,13 +178,13 @@ def run(admin_dsn: str, passwords: dict[str, str]) -> bool:
                     results.append(check(conn))
                     conn.rollback()
                 print(f"{'as specified' if results[-1] else 'DIFFERENT'}: {text}")
-            results.append(_drift(admin, dsn))
+            results.append(_bypass(admin, dsn))
     finally:
         drop_database(admin_dsn, name)
     return all(results)
 
 
-def _drift(admin: Connection, dsn: str) -> bool:
+def _bypass(admin: Connection, dsn: str) -> bool:
     """BYPASSRLS given by hand, seen from a transaction that was already open."""
     secret = secrets.token_hex(16)
     admin.execute(

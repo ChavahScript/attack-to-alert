@@ -1,4 +1,4 @@
-"""Prints a token of a seeded person: `docker compose exec dev-idp python -m idp.mint u-t1-clerk`."""
+"""Prints a token of a seeded person, inside the issuer container: python -m idp.mint u-t1-clerk"""
 
 from __future__ import annotations
 

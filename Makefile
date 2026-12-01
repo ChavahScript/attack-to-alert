@@ -1,0 +1,143 @@
+# Every target is one command (docs/SPEC.md section 17). The exit codes there belong to the command:
+# make itself returns 2 whenever a recipe fails. Works with GNU Make 3.81.
+#
+# Only the owner starts, at a terminal: weak, run, row, rows, lab-up, lab-day, drill-new, contain.
+
+UV   := uv run --locked
+PY   := $(UV) python -m
+LAB  := docker compose -f lab/compose.yaml -p a2a --profile lab
+ROW  ?=
+SEED ?=
+S    ?=
+SET  ?=
+ENV  ?=
+ALERT ?=
+APPROVER ?= u-t1-admin
+QUICK ?=
+QUICK_FLAG := $(if $(QUICK),--quick,)
+
+.DEFAULT_GOAL := help
+.PHONY: help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
+	lab-down stop outside-in weak run row rows table kill-matrix mutants rules-check engine-diff \
+	lab-day bench-audit evasion ablate eval evidence pull-evidence status matrix trace drill-new \
+	drill-score drill-unseal contain row-security
+
+help:
+	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1 | sort | tr '\n' ' '; echo
+
+setup:
+	uv sync --locked && $(UV) python -V && uv --version
+
+test:
+	$(UV) pytest -q -m unit
+
+test-db:
+	$(UV) pytest -q -m db
+
+lint:
+	$(UV) ruff check . && $(UV) ruff format --check .
+
+types:
+	$(UV) mypy payables idp collector respond migrations tools
+
+verify-sources:
+	$(PY) tools.verify_sources
+
+loc:
+	$(PY) tools.loc
+
+env:
+	$(PY) tools.env_report
+
+threats:
+	$(PY) tools.threats
+
+row-security:
+	$(PY) migrations.row_security_table
+
+dev-up:
+	bash lab/dev_up.sh
+
+dev-down:
+	bash lab/dev_down.sh
+
+lab-up:
+	bash lab/lab_up.sh $(ROW)
+
+lab-down:
+	bash lab/lab_down.sh
+
+stop:
+	bash lab/stop.sh
+
+outside-in:
+	bash lab/outside_in.sh
+
+weak:
+	bash lab/weak.sh $(ROW)
+
+run:
+	$(PY) harness.run --scenario $(S) --row $(ROW) --seed $(SEED)
+
+row:
+	$(PY) harness.rows --row $(ROW) $(QUICK_FLAG)
+
+rows:
+	$(PY) harness.rows --all $(QUICK_FLAG)
+
+table:
+	$(PY) evalkit.table $(QUICK_FLAG)
+
+kill-matrix:
+	$(PY) tools.kill_matrix
+
+mutants:
+	$(PY) tools.mutate_authz
+
+rules-check:
+	$(PY) tools.rules_check
+
+engine-diff:
+	uv run --locked --group engine-diff python -m evalkit.engine_diff
+
+lab-day:
+	$(PY) harness.lab_day --seed $(SEED)
+
+bench-audit:
+	$(PY) payables.bench_audit
+
+evasion:
+	$(PY) evalkit.evasion
+
+ablate:
+	$(PY) evalkit.ablate
+
+eval:
+	$(PY) evalkit.evaluate --set $(SET)
+
+evidence:
+	$(PY) assurance.collect --env $(ENV)
+
+pull-evidence:
+	$(PY) assurance.pull
+
+status:
+	$(PY) assurance.report
+
+matrix:
+	$(PY) assurance.matrix
+
+trace:
+	$(PY) assurance.trace_report
+
+drill-new:
+	$(PY) tools.drill new
+
+drill-score:
+	$(PY) tools.drill score
+
+drill-unseal:
+	$(PY) tools.drill unseal
+
+contain:
+	$(LAB) exec respond python -m respond.contain --alert $(ALERT) --approver $(APPROVER)

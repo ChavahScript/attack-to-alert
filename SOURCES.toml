@@ -1,0 +1,168 @@
+# Everything from outside, pinned. `make verify-sources` reads this file (docs/DATA-AND-TOOLS.md).
+# kind = "catalog": fetched to `path` when missing. "tool": checked when it is there, never fetched
+# by itself. "action" and "image": the pins in workflows, Dockerfile and compose file must be these.
+
+[[source]]
+name = "MITRE ATT&CK Enterprise (STIX)"
+kind = "catalog"
+version = "20.1"
+commit = "f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7"
+path = "gov/catalogs/enterprise-attack-20.1.json"
+bytes = 55277605
+sha256 = "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5"
+url = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7/enterprise-attack/enterprise-attack-20.1.json"
+licence = "ATT&CK terms of use"
+licence_url = "https://attack.mitre.org/resources/legal-and-branding/terms-of-use/"
+may_redistribute = false
+attribution = "© 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation."
+retrieved = 2026-12-01
+
+[[source]]
+name = "MITRE ATLAS"
+kind = "catalog"
+version = "2026.11"
+commit = "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e"
+path = "gov/catalogs/ATLAS-2026.11.yaml"
+bytes = 1277908
+sha256 = "e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce"
+url = "https://raw.githubusercontent.com/mitre-atlas/atlas-data/1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e/dist/v6/ATLAS-2026.11.yaml"
+licence = "Apache-2.0"
+licence_url = "https://github.com/mitre-atlas/atlas-data/blob/main/LICENSE"
+may_redistribute = false
+attribution = "MITRE ATLAS"
+retrieved = 2026-12-01
+
+[[source]]
+name = "NIST CSF 2.0 (OSCAL)"
+kind = "catalog"
+version = "2.0"
+commit = "f0de6d8d8c059d374f15e0ae07508d82e370fc1d"
+path = "gov/catalogs/NIST_CSF_v2.0_catalog.json"
+bytes = 341930
+sha256 = "0ac12904a4bcd877ec91be8e7ddc27278c88b0088c7db77d60ee24918e2563e2"
+url = "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json"
+licence = "not subject to copyright in the United States"
+licence_url = "https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications"
+may_redistribute = true
+attribution = "National Institute of Standards and Technology"
+retrieved = 2026-12-01
+
+[[source]]
+name = "NIST SP 800-53 Rev. 5 (OSCAL, minified)"
+kind = "catalog"
+version = "5.2.0"
+commit = "f0de6d8d8c059d374f15e0ae07508d82e370fc1d"
+path = "gov/catalogs/NIST_SP-800-53_rev5_catalog-min.json"
+bytes = 4909051
+sha256 = "1cbaf5f25aa1c70610324e278323f1d3be380b9183a0e1f44074976d5da55291"
+url = "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog-min.json"
+licence = "not subject to copyright in the United States"
+licence_url = "https://www.nist.gov/open/copyright-fair-use-and-licensing-statements-srd-data-software-and-technical-series-publications"
+may_redistribute = true
+attribution = "National Institute of Standards and Technology"
+retrieved = 2026-12-01
+
+[[source]]
+name = "OWASP ASVS (CSV)"
+kind = "catalog"
+version = "5.0.0"
+commit = "5cf9b032440be53ce345ab3c130fda46ba1ce7a2"
+path = "gov/catalogs/OWASP_ASVS_5.0.0_en.csv"
+bytes = 105100
+sha256 = "98c8fe911b9edb403af8ee05d3ce8201ecac2659e313b053890a62847cdcf680"
+url = "https://raw.githubusercontent.com/OWASP/ASVS/5cf9b032440be53ce345ab3c130fda46ba1ce7a2/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv"
+licence = "CC BY-SA 4.0"
+licence_url = "https://github.com/OWASP/ASVS/blob/v5.0.0_release/LICENSE.md"
+may_redistribute = false
+attribution = "OWASP Application Security Verification Standard 5.0.0"
+retrieved = 2026-12-01
+
+[[source]]
+name = "RSigma, macOS arm64"
+kind = "tool"
+version = "0.28.0"
+commit = ""
+path = "third_party/rsigma-0.28.0-macos-arm64.tar.gz"
+bytes = 23201792
+sha256 = "4665a75132b929f9e1a6c2ae717b0e5f7397a2dca5a856d9426e3ecbe05f5591"
+url = "https://github.com/timescale/rsigma/releases/tag/v0.28.0"
+licence = "MIT"
+licence_url = "https://github.com/timescale/rsigma/blob/v0.28.0/LICENSE"
+may_redistribute = false
+attribution = "RSigma"
+retrieved = 2026-12-01
+
+[[source]]
+name = "RSigma, Linux x86-64"
+kind = "tool"
+version = "0.28.0"
+commit = ""
+path = "third_party/rsigma-0.28.0-linux-x86_64.tar.gz"
+bytes = 25931432
+sha256 = "bc6325a97e891832f6753930c19b60c79f434632314073e61a80640b870571ce"
+url = "https://github.com/timescale/rsigma/releases/tag/v0.28.0"
+licence = "MIT"
+licence_url = "https://github.com/timescale/rsigma/blob/v0.28.0/LICENSE"
+may_redistribute = false
+attribution = "RSigma"
+retrieved = 2026-12-01
+
+[[source]]
+name = "actions/checkout"
+kind = "action"
+version = "v7.0.1"
+commit = "3d3c42e5aac5ba805825da76410c181273ba90b1"
+url = "https://github.com/actions/checkout"
+licence = "MIT"
+licence_url = "https://github.com/actions/checkout/blob/v7.0.1/LICENSE"
+may_redistribute = false
+attribution = ""
+retrieved = 2026-12-01
+
+[[source]]
+name = "astral-sh/setup-uv"
+kind = "action"
+version = "v10.4.0"
+commit = "1db35dd8eee11c5894872e0b383ae6c406cf738d"
+url = "https://github.com/astral-sh/setup-uv"
+licence = "MIT"
+licence_url = "https://github.com/astral-sh/setup-uv/blob/v10.4.0/LICENSE"
+may_redistribute = false
+attribution = ""
+retrieved = 2026-12-01
+
+[[source]]
+name = "actions/upload-artifact"
+kind = "action"
+version = "v7.0.2"
+commit = "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+url = "https://github.com/actions/upload-artifact"
+licence = "MIT"
+licence_url = "https://github.com/actions/upload-artifact/blob/v7.0.2/LICENSE"
+may_redistribute = false
+attribution = ""
+retrieved = 2026-12-01
+
+[[source]]
+name = "postgres"
+kind = "image"
+version = "18-alpine"
+sha256 = "0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71"
+url = "https://hub.docker.com/_/postgres"
+licence = "PostgreSQL licence"
+licence_url = "https://www.postgresql.org/about/licence/"
+may_redistribute = false
+attribution = ""
+retrieved = 2026-12-01
+
+[[source]]
+name = "python"
+kind = "image"
+version = "3.13-slim"
+sha256 = "168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"
+url = "https://hub.docker.com/_/python"
+licence = "PSF-2.0 and the licences of the Debian packages"
+licence_url = "https://docs.python.org/3/license.html"
+may_redistribute = false
+attribution = ""
+retrieved = 2026-12-01
