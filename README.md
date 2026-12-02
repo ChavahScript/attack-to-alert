@@ -76,7 +76,7 @@ make dev-up                 # the fixed build on 127.0.0.1:8000, its database on
 make row-security           # the table of SPEC 5.4, on this PostgreSQL
 make test-db                # database, API, layers, killers
 make kill-matrix            # every planted weakness must be killed by its named test, in process
-make rehearse               # whole runs in one process, nothing listens
+make rehearse               # whole runs in one process, nothing listens; writes results/rehearsal.csv
 make dev-down
 ```
 
