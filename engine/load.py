@@ -263,6 +263,8 @@ def _groups(found: Mapping[str, Any], used: Collection[Step]) -> tuple[tuple[str
             raise LoadError(f"alias is not in group-by: {alias}")
         if not isinstance(fields, dict) or fields.keys() != {s.name for s in used}:
             raise LoadError(f"alias {alias} names one field for each step")
+        if not all(isinstance(field, str) and field for field in fields.values()):
+            raise LoadError(f"alias {alias} names a field as a text: {fields}")
     return tuple(
         _group_fields([aliases[n][step.name] if n in aliases else n for n in names])
         for step in used

@@ -108,3 +108,9 @@ Specification changed, with the reason beside it in the commit: SPEC 4.1 and 4.6
 Not checked: everything in [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md) section 10, last line. Nothing has run on GitHub. osv-scanner, Grype, Syft in a job, the stock Semgrep packs and CodeQL did not run here. `make bench-audit` was not run: the machine was busy.
 
 Open: the lab, the review, the freezes and the held-out sessions, in the order of docs/PLAN.md section 11.
+
+### 2026-12-01  review of the code: correctness and safety
+
+A session that did not build the code read SPEC beside the guard, the interlock, the token verifier, the authorization, the engine, the status function and the held-out commands, and tried to break them. In process and on throwaway git folders only; no lab, weak build, drift or attack run was started. Each fault below got a test that failed first.
+
+FAULT  2026-12-01  found by: review  smallest input: a correlation whose alias names the field as a list, `aliases: {person: {step_1: [actor_uid], step_2: actor_uid}}`  cause: the field of an alias was not checked to be a text, so `load_rules` stopped on a TypeError instead of refusing one rule (SPEC 10.1)  fixed in: "Refuse an alias whose field is not a text"  test added: test_t4_15[alias-field-list], [alias-field-map]

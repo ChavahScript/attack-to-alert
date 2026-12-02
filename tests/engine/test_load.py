@@ -214,6 +214,23 @@ FORMS: list[tuple[str, str, Callable[[Docs], None], tuple[str, ...]]] = [
         ),
         ("person", "alias", "nobody"),
     ),
+    # SPEC 10.1: an alias names one field per step. Anything else is a load error, not a crash.
+    *[
+        (
+            f"alias-field-{kind}",
+            ORDERED,
+            two(
+                outer("correlation", "group-by", to=["person"]),
+                outer(
+                    "correlation",
+                    "aliases",
+                    to={"person": {"step_1": value, "step_2": "actor_uid"}},
+                ),
+            ),
+            ("person", "alias", "group"),
+        )
+        for kind, value in (("list", ["actor_uid"]), ("map", {"a": "actor_uid"}), ("empty", ""))
+    ],
     ("generate", COUNT, outer("correlation", "generate", to=True), ("generate",)),
     ("absence-mode", BEFORE, outer("x-absence", "mode", to="around"), ("around", "mode")),
     ("absence-mode-missing", BEFORE, outer("x-absence", "mode", drop=True), ("mode",)),
