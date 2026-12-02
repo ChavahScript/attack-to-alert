@@ -180,3 +180,7 @@ Ran (command -> last line of output):
 - `pytest -m db tests/deploy` with `make dev-up` -> 2 passed; `make dev-down` afterwards
 Fixed: `docs/AGENT-WORKFLOW.md` did not say that `tests/deploy/` comes from the same session as the chart (its rule 3.2 says tests come from another session); a row now says so.
 Open: both commits carry a `Co-Authored-By` trailer, which the commit rule of the build contract no longer allows; history is not rewritten here. The wall time "about 55 s" above is a rough figure; this run took 60 s. The upgrade path of the generated secret (`lookup`) was not run: the smoke run installs once. After the run, the images `a2a-app:k8s-smoke` and `kindest/node` (1.3 GB) stay in Docker; no container or cluster runs.
+
+### 2026-12-02  Commit messages edited
+Changed: commit messages were edited on 2026-12-02 (message text only: every tree, date and author is unchanged), so every commit id changed. Commit ids cited before that date, in this log, docs/ and results files, map to their new ids in [docs/commit-map.csv](docs/commit-map.csv) (old,new; full ids). CLAUDE.md now says commit messages carry no co-author line. This closes the open trailer item of the Kubernetes review above.
+Ran: `git filter-repo --message-callback` (message text only) -> HEAD tree identical before and after.

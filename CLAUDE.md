@@ -61,7 +61,7 @@ These rules have no exception for a demo, a deadline or convenience.
 ## 6. Commits
 
 - One topic, small, plain message in the present tense. `git add -- <own paths>`, then commit. `main` stays green.
-- Last line of every message: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+- No co-author line in commit messages (owner, 2026-12-02).
 - Never strip or change a trailer, rewrite history, force-push or move a freeze tag. Pushing, releases and repository settings are not part of a build task.
 - The commit address is a noreply address set in git. If it is not, stop and say so without printing it.
 
