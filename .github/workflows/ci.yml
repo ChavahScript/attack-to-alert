@@ -106,7 +106,7 @@ jobs:
     permissions:
       contents: read
     env:
-      K8S_SMOKE_OUT: ${{ runner.temp }}/k8s_smoke.json
+      K8S_SMOKE_OUT: /tmp/k8s_smoke.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

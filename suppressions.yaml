@@ -11,7 +11,7 @@
 # An entry without an owner, past its date or longer than 90 days turns the job red. So does an entry
 # that no scanner reports any more: it is removed, not kept in reserve. Acceptances are the owner's.
 decisions:
-  - finding: "secret:generic-api-key:history:docs/SPEC.md@489d596b0679"
+  - finding: "secret:generic-api-key:history:docs/SPEC.md@7fa1cd6cd446"
     decision: not_affected
     reason: The value is a canary of the worked example in SPEC 14.4, published on purpose and accepted by nothing.
     owner: owner
