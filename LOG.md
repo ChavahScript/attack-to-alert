@@ -81,7 +81,7 @@ Ran on this Mac, shared with other work (load average 15 to 50, so no time is a 
 | `uv run pytest -q -m lab tests/interlock/test_lab_up.py` (T0.11, with `docker` replaced by a program of the test) | 22 passed |
 | `bash lab/weak.sh C01.F1`, `make row ROW=C03.F2 QUICK=1`, `bash lab/lab_up.sh`, each without scope or terminal | exit codes 75, 78, 75 (LU5) |
 | the lab probes of C01, C02, C05, C07 in the container of the fixed development build | facts as expected, no row of another tenant |
-| `python -m tools.fresh_clone` (T7.04), from an empty folder at 00119f3 | 11 of 11 commands exit 0: setup; test 2642 passed, 39 skipped (no catalogs yet); lint, types, threats; verify-sources 12 sources, 0 problems; rules-check 309 passed; dev-up; row-security; test-db 524 passed, 2 skipped; kill-matrix 18 of 18; rehearse 17 rows, 16 as expected; dev-down |
+| `python -m tools.fresh_clone` (T7.04), from an empty folder at 00119f3 and again at 94eda22 | 11 of 11 commands exit 0: setup; test 2642 passed, 39 skipped (no catalogs yet); lint, types, threats; verify-sources 12 sources, 0 problems; rules-check 309 passed; dev-up; row-security; test-db 524 passed, 2 skipped; kill-matrix 18 of 18; rehearse 17 rows, 16 as expected; dev-down |
 
 Found and fixed at the integration:
 
