@@ -171,3 +171,12 @@ Ran (command -> last line of output):
 - the same script with `K8S_SMOKE_HELM_ARGS="--set networkPolicy.enabled=false"` -> 9 of 10 checks passed: K10 failed with "api pod connects: True; issuer pod connects: True" (the check can fail; kept here, not in `results/`)
 Found and fixed on the way: a first run of the script died on `--release` (an argument added to the script and not to the tool); fixed before the committed run. The image prints `interlock: build main: no_lab_key, route_v4` in the pods, as in the development profile: the build file says `main`, so the interlock lets it start (lab/interlock.py `must_exit`).
 Not done / open: the jobs `chart` and `kind` have not run on GitHub (nothing was pushed), so CI time of the kind job is `[X]`; its timeout is 12 minutes. kubectl 1.34 on this machine against the node of Kubernetes 1.37 is more than one minor version apart (works, outside the supported skew). The kind job relies on kind, helm and kubectl that the runner image carries.
+
+### 2026-12-02  Review of the Kubernetes work (450d37f, 5b1162f), separate session
+Ran (command -> last line of output):
+- `K8S_SMOKE_OUT=<scratch>/k8s_smoke.json make kind-smoke` -> 10 of 10 checks passed, same observations as `results/k8s_smoke.json`; 60.25 s wall (`time -p`), image already built
+- the same with `K8S_SMOKE_HELM_ARGS="--set networkPolicy.enabled=false"` -> 9 of 10 checks passed, K10 "api pod connects: True; issuer pod connects: True", exit code 2
+- `make chart-test` -> 12 passed, 3304 deselected; `make test` -> 2704 passed, 9 skipped; `make lint`, `make types` clean; `pytest tests/ci` -> 127 passed, 6 skipped; `python -m tools.readme --check` -> exit 0
+- `pytest -m db tests/deploy` with `make dev-up` -> 2 passed; `make dev-down` afterwards
+Fixed: `docs/AGENT-WORKFLOW.md` did not say that `tests/deploy/` comes from the same session as the chart (its rule 3.2 says tests come from another session); a row now says so.
+Open: both commits carry a `Co-Authored-By` trailer, which the commit rule of the build contract no longer allows; history is not rewritten here. The wall time "about 55 s" above is a rough figure; this run took 60 s. The upgrade path of the generated secret (`lookup`) was not run: the smoke run installs once. After the run, the images `a2a-app:k8s-smoke` and `kindest/node` (1.3 GB) stay in Docker; no container or cluster runs.
