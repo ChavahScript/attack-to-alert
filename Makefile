@@ -26,7 +26,7 @@ FINDINGS_FLAG := $(if $(FINDINGS),--findings $(FINDINGS),)
 .DEFAULT_GOAL := help
 .PHONY: engine-oracle measure readme rehearse help setup test test-db lint types verify-sources loc env threats dev-up dev-down lab-up \
 	lab-down stop outside-in weak run row rows table kill-matrix mutants rules-check engine-diff \
-	lab-day bench-audit eval evidence pull-evidence status matrix trace contain row-security
+	lab-day bench-audit chart-test kind-smoke kind-clean eval evidence pull-evidence status matrix trace contain row-security
 
 help:
 	@grep -E '^[a-z-]+:' Makefile | cut -d: -f1 | sort | tr '\n' ' '; echo
@@ -124,6 +124,16 @@ lab-day:
 
 bench-audit:
 	$(PY) payables.bench_audit
+
+chart-test:
+	helm lint --strict deploy/helm/a2a-payables
+	$(UV) pytest -q -m k8s
+
+kind-smoke:
+	bash scripts/k8s_smoke.sh
+
+kind-clean:
+	kind delete cluster --name a2a-smoke
 
 eval:
 	$(PY) evalkit.evaluate --set $(SET) $(if $(SCORE),--score,)

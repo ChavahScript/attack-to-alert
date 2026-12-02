@@ -27,6 +27,7 @@ Filled only by commands; [docs/EVALUATION.md](docs/EVALUATION.md) says how, and 
 | Own patch rows whose checks turn red, in process | 15 of 15 |  | `make measure` |
 | What the six own Semgrep rules find of W01 to W15 | 5 of 15 for the right reason, 0 on clean `main` | [X] | `uv run python -m tools.scanner_compare` |
 | Whole runs in one process, no lab | 16 of 17 rows as `weak/meta.yaml` expects |  | `make rehearse` |
+| Smoke checks of the fixed build in a kind cluster, installed from the Helm chart | 10 of 10 checks, Kubernetes v1.37.0 |  | `make kind-smoke` |
 | Rows where the attack worked | [X] of 16 | [X] of 8 | `make rows QUICK=1`, `make table QUICK=1` |
 | Rows with a correct alert | [X] of 16 | [X] of 8 | `make rows QUICK=1`, `make table QUICK=1` |
 | Rows where the evidence turned red | [X] of 18 | [X] of 9 | `make rows QUICK=1`, `make table QUICK=1` |
@@ -86,6 +87,20 @@ More: `make mutants`, `make engine-oracle`, `make measure`, `make status`, `make
 
 With the lab, only by the owner, at a terminal, offline, with a scope signed for their own machine: [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md). `make row ROW=C03.F2 QUICK=1` is one row, `make rows QUICK=1` and `make table QUICK=1` are the quick table (one seed per row, about 3 hours at the machine, an estimate; measured: [X]), `make rows` and `make table` the full one. Lab commands refuse unless the interlocks pass ([docs/SPEC.md](docs/SPEC.md) section 4). The quick table prints counts only and no intervals (SPEC 11.7).
 
+## Kubernetes
+
+Only the fixed build runs there. `deploy/helm/a2a-payables/` is a Helm chart for the API, its token issuer and its PostgreSQL: every container runs as a non-root user with a read-only root file system, no capability and the default seccomp profile, nothing is exposed outside the cluster, and network policies let only the API open the database and the issuer. The database image is the one of `lab/compose.yaml`, by digest. Its first start loads `migrations/` and a seed made by the image's own `payables.seed`.
+
+```sh
+make chart-test             # helm lint and the rendered chart, nothing installed; needs helm
+make kind-smoke             # needs Docker, kind, helm, kubectl; writes results/k8s_smoke.json
+make kind-clean             # only if a failed run left the cluster a2a-smoke behind
+```
+
+`make kind-smoke` builds `lab/Dockerfile` as `make dev-up` does, creates a one-node kind cluster whose API server listens on 127.0.0.1, installs the chart into a namespace that enforces the restricted Pod Security Standard, waits for readiness, runs the checks of `tools/k8s_smoke.py` through a port-forward bound to 127.0.0.1 (each names the test of `tests/` that states the expectation, or the chart file), then uninstalls the release and deletes the cluster. No host port is used for the database. The number of checks and the versions are in the table above and in `results/k8s_smoke.json`; CI runs the chart tests in job `chart` and the cluster run in job `kind`.
+
+What it does not show: a cluster of more than one node, an ingress, TLS, a managed Kubernetes service, or the lab (the lab's attacks, collector and engine are not part of the chart).
+
 ## Why it exists
 
 Most security demonstrations show that a tool was installed, or that a set of rules catches the attacks it was written for. This one asks a different question: **when a control stops working, who notices?**
@@ -142,6 +157,7 @@ Full rules, examples and test vectors: [docs/SPEC.md](docs/SPEC.md).
 
 | Path | What |
 |---|---|
+| `deploy/`, `scripts/` | Helm chart of the fixed build, kind config; the script of `make kind-smoke` |
 | `roe/`, `lab/` | guard that refuses attempts outside the scope; lab files, boot interlock, compose lint |
 | `payables/`, `migrations/`, `idp/` | API, authorization, token verifier, database, test issuer |
 | `weak/`, `tests/security/` | weaknesses as patches, and the tests that kill them (`weak/heldout/`: held-out rows) |

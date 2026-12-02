@@ -1,0 +1,4 @@
+Fixed build of the payables API. Nothing is published: reach it with
+  kubectl -n {{ .Release.Namespace }} port-forward --address 127.0.0.1 svc/{{ include "a2a.name" . }}-api 8000:8000
+A token of a seeded person:
+  kubectl -n {{ .Release.Namespace }} exec deploy/idp -- python -m idp.mint u-t1-clerk

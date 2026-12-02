@@ -18,7 +18,7 @@ Tests are written **from this file and SPEC.md only**, not from the code they te
 | `tests/rules/` | rules and fixtures | nothing |
 | `tests/ci/` | workflow files, suppressions | nothing |
 
-Markers: `unit` (no Docker), `db`, `lab` (local only, started by the owner, never in CI), `slow` (nightly), `needs_authz` (part of an M1 test that needs an allowed request; due in M2).
+Markers: `unit` (no Docker), `db`, `k8s` (renders the Helm chart with `helm template`, starts nothing; `make chart-test`), `lab` (local only, started by the owner, never in CI), `slow` (nightly), `needs_authz` (part of an M1 test that needs an allowed request; due in M2).
 
 Tools: pytest 9.2, Hypothesis 6.170, Schemathesis 4.34, Ruff 0.17 (versions seen Nov 30, 2026; pinned in `uv.lock`). Hypothesis profiles: `dev` 200 examples, `ci` 1,000, `nightly` 5,000; no deadline; the seed of a failing example is committed as an explicit example.
 

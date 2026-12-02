@@ -1,0 +1,7 @@
+apiVersion: v2
+name: a2a-payables
+description: The invoice-approval API of the testbed (fixed build), its token issuer and its PostgreSQL
+type: application
+version: 0.1.0
+appVersion: main
+kubeVersion: ">=1.29.0-0"

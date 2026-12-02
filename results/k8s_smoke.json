@@ -1,0 +1,104 @@
+{
+ "commit": "debe1cb3368a8469b6d69c007c155f66d538523a",
+ "date": "2026-12-02",
+ "command": "make kind-smoke",
+ "chart": {
+  "name": "a2a-payables",
+  "version": "0.1.0"
+ },
+ "tools": {
+  "kind": "v0.33.0",
+  "helm": "v4.3.2+g8346aaa",
+  "kubectl_client": "v1.34.1"
+ },
+ "cluster": {
+  "node_image": "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5",
+  "kubelet": "v1.37.0",
+  "pod_security": "restricted"
+ },
+ "image": {
+  "tag": "a2a-app:k8s-smoke",
+  "id": "sha256:edb6ed0b72c9beb640c6bd6578aea4b522b161342a4d17087fa89fca78486745"
+ },
+ "timings_seconds": {
+  "image_build": 1,
+  "cluster_create": 26,
+  "image_load": 2,
+  "helm_install_ready": 23,
+  "smoke_suite": 4.5
+ },
+ "checks": [
+  {
+   "id": "K01",
+   "name": "the health route answers and holds no data",
+   "source": "tests/api/test_answers.py::test_t1_23_healthz_holds_no_data",
+   "passed": true,
+   "observed": "200 {'status': 'ok'}"
+  },
+  {
+   "id": "K02",
+   "name": "nothing but the listed routes answers",
+   "source": "tests/api/test_answers.py::test_t1_23_nothing_else_answers",
+   "passed": true,
+   "observed": "7 paths answer 404 not_found"
+  },
+  {
+   "id": "K03",
+   "name": "no token, a malformed token and a header of another scheme are refused",
+   "source": "tests/api/test_answers.py::test_without_a_good_token",
+   "passed": true,
+   "observed": "7 bad Authorization headers answer 401 unauthenticated"
+  },
+  {
+   "id": "K04",
+   "name": "a token minted for another API is refused",
+   "source": "tests/security/test_killers.py::test_t3_06_a_token_for_another_api_is_refused",
+   "passed": true,
+   "observed": "401 unauthenticated, no invoice made"
+  },
+  {
+   "id": "K05",
+   "name": "a clerk of one tenant lists none of the other tenant's invoices",
+   "source": "tests/api/test_answers.py::test_t1_09_foreign_and_missing_look_the_same",
+   "passed": true,
+   "observed": "50 and 50 invoices on page 1, none in common"
+  },
+  {
+   "id": "K06",
+   "name": "an invoice of another tenant answers like a missing one",
+   "source": "tests/api/test_answers.py::test_t1_09_foreign_and_missing_look_the_same",
+   "passed": true,
+   "observed": "foreign and missing give the same 404; 3 odd ids give 404"
+  },
+  {
+   "id": "K07",
+   "name": "roles outside the allow table are refused",
+   "source": "tests/api/test_answers.py::test_the_role_matrix",
+   "passed": true,
+   "observed": "auditor 200 on audit.read; clerk 403 on audit.read, set_roles; auditor 403 to create"
+  },
+  {
+   "id": "K08",
+   "name": "a body with one extra field is refused and the same body without it is allowed",
+   "source": "tests/api/test_answers.py::test_t1_08_one_extra_field",
+   "passed": true,
+   "observed": "extra field 422 invalid; the same body without it 200, a draft"
+  },
+  {
+   "id": "K09",
+   "name": "state, separation of duties and the second factor hold along one invoice",
+   "source": "tests/api/test_answers.py::test_the_life_of_an_invoice",
+   "passed": true,
+   "observed": "draft 409; submit 200; clerk 403; no second factor 403 step_up; approver 200; again 409"
+  },
+  {
+   "id": "K10",
+   "name": "the database port answers the API pod and no other pod",
+   "source": "deploy/helm/a2a-payables/templates/networkpolicy.yaml",
+   "passed": true,
+   "observed": "api pod connects: True; issuer pod connects: False"
+  }
+ ],
+ "passed": 10,
+ "of": 10
+}

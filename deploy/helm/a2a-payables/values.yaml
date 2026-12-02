@@ -1,0 +1,38 @@
+# Only the fixed build is deployed from this chart. A weak build is never started this way.
+
+image:
+  # Built by scripts/k8s_smoke.sh from lab/Dockerfile with A2A_BUILD=main and loaded into the node.
+  repository: a2a-app
+  tag: k8s-smoke
+  pullPolicy: Never
+
+# The same pinned image as lab/compose.yaml.
+database:
+  image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+  uid: 70
+  storage:
+    size: 1Gi
+    # Empty means the default class of the cluster. false uses an emptyDir that goes with the pod.
+    persistent: true
+    className: ""
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+
+app:
+  uid: 10001
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+# payables.seed makes the rows of the test tenants; the same seed gives the same bytes (SPEC 5.9).
+seed:
+  value: 1
+
+secrets:
+  # Name of a Secret that holds the keys listed in templates/secrets.yaml. Empty: the chart makes
+  # one with random values and keeps them when the release is upgraded.
+  existingSecret: ""
+
+networkPolicy:
+  enabled: true

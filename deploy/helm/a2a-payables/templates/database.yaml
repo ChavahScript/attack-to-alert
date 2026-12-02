@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "a2a.name" . }}-migrations
+  labels:
+    {{- include "a2a.labels" . | nindent 4 }}
+data:
+  {{- /* Copies of migrations/*.sql and *.sh; tests/deploy/test_chart_files.py compares them. */}}
+  {{- (.Files.Glob "files/migrations/*").AsConfig | nindent 2 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "a2a.name" . }}-db
+  labels:
+    {{- include "a2a.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: a2a-db
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - { name: postgres, port: 5432, targetPort: postgres }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "a2a.name" . }}-db
+  labels:
+    {{- include "a2a.labels" . | nindent 4 }}
+    app.kubernetes.io/name: a2a-db
+spec:
+  serviceName: {{ include "a2a.name" . }}-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: a2a-db
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "a2a.labels" . | nindent 8 }}
+        app.kubernetes.io/name: a2a-db
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        {{- include "a2a.podSecurity" . | nindent 8 }}
+        runAsUser: {{ .Values.database.uid }}
+        runAsGroup: {{ .Values.database.uid }}
+        fsGroup: {{ .Values.database.uid }}
+      initContainers:
+        # The rows of the test tenants, made by the code of the image into the folder that the
+        # database reads at its first start (migrations/020_seed.sh).
+        - name: seed
+          image: {{ include "a2a.appImage" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: [payables.seed, --seed, "{{ .Values.seed.value }}", --sql, /run/a2a/seed.sql, --canaries, /dev/null]
+          securityContext:
+            {{- include "a2a.containerSecurity" . | nindent 12 }}
+            runAsUser: {{ .Values.app.uid }}
+            runAsGroup: {{ .Values.app.uid }}
+          volumeMounts:
+            - { name: a2a, mountPath: /run/a2a }
+      containers:
+        - name: postgres
+          image: {{ .Values.database.image }}
+          ports:
+            - { name: postgres, containerPort: 5432 }
+          env:
+            - { name: POSTGRES_USER, value: postgres }
+            - { name: POSTGRES_DB, value: payables }
+            - { name: POSTGRES_PASSWORD_FILE, value: /run/a2a/secrets/postgres.password }
+          securityContext:
+            {{- include "a2a.containerSecurity" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.database.resources | nindent 12 }}
+          startupProbe:
+            exec: { command: [pg_isready, -q, -h, 127.0.0.1, -U, postgres, -d, payables] }
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            exec: { command: [pg_isready, -q, -h, 127.0.0.1, -U, postgres, -d, payables] }
+            periodSeconds: 5
+            timeoutSeconds: 3
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql }
+            - { name: a2a, mountPath: /run/a2a }
+            - { name: secrets, mountPath: /run/a2a/secrets, readOnly: true }
+            - { name: migrations, mountPath: /docker-entrypoint-initdb.d, readOnly: true }
+            - { name: socket, mountPath: /run/postgresql }
+            - { name: tmp, mountPath: /tmp }
+            - { name: shm, mountPath: /dev/shm }
+      volumes:
+        - { name: a2a, emptyDir: {} }
+        - { name: socket, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }
+        - { name: shm, emptyDir: { medium: Memory, sizeLimit: 128Mi } }
+        - name: secrets
+          secret:
+            secretName: {{ include "a2a.secretName" . }}
+            defaultMode: 0440
+        - name: migrations
+          configMap:
+            name: {{ include "a2a.name" . }}-migrations
+            defaultMode: 0555
+        {{- if not .Values.database.storage.persistent }}
+        - { name: data, emptyDir: {} }
+        {{- end }}
+  {{- if .Values.database.storage.persistent }}
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+        labels:
+          {{- include "a2a.labels" . | nindent 10 }}
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.database.storage.className }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ .Values.database.storage.size }}
+  {{- end }}

@@ -1,0 +1,63 @@
+{{- /* The API reads its keys from http://idp:8081/ (ISSUER in payables/config.py), so this
+Service has that name whatever the release is called: one release per namespace. */}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: idp
+  labels:
+    {{- include "a2a.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: a2a-idp
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - { name: http, port: 8081, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: idp
+  labels:
+    {{- include "a2a.labels" . | nindent 4 }}
+    app.kubernetes.io/name: a2a-idp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: a2a-idp
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "a2a.labels" . | nindent 8 }}
+        app.kubernetes.io/name: a2a-idp
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        {{- include "a2a.podSecurity" . | nindent 8 }}
+        runAsUser: {{ .Values.app.uid }}
+        runAsGroup: {{ .Values.app.uid }}
+        fsGroup: {{ .Values.app.uid }}
+      containers:
+        - name: idp
+          image: {{ include "a2a.appImage" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: [idp.issuer]
+          ports:
+            - { name: http, containerPort: 8081 }
+          securityContext:
+            {{- include "a2a.containerSecurity" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.app.resources | nindent 12 }}
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 3
+          volumeMounts:
+            - { name: spool, mountPath: /app/lab/run/spool }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: spool, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }

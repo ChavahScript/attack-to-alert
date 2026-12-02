@@ -82,6 +82,50 @@ jobs:
         run: make row-security
       - run: uv run --locked pytest -q -m "db and not slow" --hypothesis-profile=ci
 
+  chart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.13.8
+      - run: uv sync --locked
+      - name: helm on the runner
+        run: helm version --short
+      - name: helm lint and the rendered chart, nothing installed
+        run: make chart-test
+
+  kind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    env:
+      K8S_SMOKE_OUT: ${{ runner.temp }}/k8s_smoke.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: 0.13.8
+      - run: uv sync --locked
+      - name: tools on the runner
+        run: |
+          kind version
+          helm version --short
+          kubectl version --client
+      - name: the fixed build in a kind cluster, the smoke suite, then the cluster is deleted
+        run: make kind-smoke
+      - name: the results file of this run
+        if: always()
+        run: cat "$K8S_SMOKE_OUT"
+
   kill-matrix:
     runs-on: ubuntu-24.04
     timeout-minutes: 60

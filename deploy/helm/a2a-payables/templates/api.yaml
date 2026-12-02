@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "a2a.name" . }}-api
+  labels:
+    {{- include "a2a.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: a2a-api
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - { name: http, port: 8000, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "a2a.name" . }}-api
+  labels:
+    {{- include "a2a.labels" . | nindent 4 }}
+    app.kubernetes.io/name: a2a-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: a2a-api
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "a2a.labels" . | nindent 8 }}
+        app.kubernetes.io/name: a2a-api
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        {{- include "a2a.podSecurity" . | nindent 8 }}
+        runAsUser: {{ .Values.app.uid }}
+        runAsGroup: {{ .Values.app.uid }}
+        fsGroup: {{ .Values.app.uid }}
+      initContainers:
+        - name: wait-for-db
+          image: {{ .Values.database.image }}
+          command: [sh, -c, "until pg_isready -q -h {{ include "a2a.name" . }}-db -p 5432 -d payables; do sleep 1; done"]
+          securityContext:
+            {{- include "a2a.containerSecurity" . | nindent 12 }}
+            runAsUser: {{ .Values.database.uid }}
+            runAsGroup: {{ .Values.database.uid }}
+      containers:
+        - name: api
+          image: {{ include "a2a.appImage" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: [payables.main]
+          env:
+            - { name: A2A_DB_HOST, value: {{ include "a2a.name" . }}-db }
+          ports:
+            - { name: http, containerPort: 8000 }
+          securityContext:
+            {{- include "a2a.containerSecurity" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.app.resources | nindent 12 }}
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+            failureThreshold: 6
+          volumeMounts:
+            # Only the three files the API reads; the other passwords belong to the database.
+            - { name: secrets, mountPath: /app/lab/run/secrets, readOnly: true }
+            - { name: log, mountPath: /app/lab/run/log }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: secrets
+          secret:
+            secretName: {{ include "a2a.secretName" . }}
+            defaultMode: 0440
+            items:
+              - { key: payables_app.password, path: payables_app.password }
+              - { key: hash.key, path: hash.key }
+              - { key: link.key, path: link.key }
+        - { name: log, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }

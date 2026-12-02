@@ -241,3 +241,4 @@ What was cut or left open, with the date and the reason. Every entry stays.
 | 2026-12-01 | size guides of SPEC 1.3: the single modules have 1,315 lines against 900 (`make loc`) | correctness first; the guides stay as a wish, and the pure modules can still be read in one sitting each |
 | 2026-12-01 | the shared request count across containers (a file lock on a bind mount of Docker Desktop), isolated gateway mode, the routes a container sees | can only be seen in the lab |
 | 2026-12-01 | shellcheck on `lab/*.sh` | not installed here; `bash -n` is clean |
+| 2026-12-02 | the Helm chart and the kind smoke run: the lab (collector, engine, harness, respond, witness) and every weak build are not in the chart; no ingress, no TLS, one node; job `kind` of `ci` has not run on GitHub yet, so its time is `[X]` | Kubernetes is for the fixed build only (CLAUDE.md 3, RULES-OF-ENGAGEMENT) |

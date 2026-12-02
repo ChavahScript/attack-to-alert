@@ -132,6 +132,13 @@ def rehearsal(root: Path) -> str:
     return f"{same} of {len(lines)} rows as `weak/meta.yaml` expects"
 
 
+def kubernetes(root: Path) -> str:
+    made = load(root, "k8s_smoke.json")
+    if made is None:
+        return OPEN
+    return f"{made['passed']} of {made['of']} checks, Kubernetes {made['cluster']['kubelet']}"
+
+
 def rows(root: Path) -> list[tuple[str, str, str, str]]:
     """Result, own, held out, command. The rows below the line need the lab."""
     quick = "`make rows QUICK=1`, `make table QUICK=1`"
@@ -159,6 +166,8 @@ def rows(root: Path) -> list[tuple[str, str, str, str]]:
         ("What the six own Semgrep rules find of W01 to W15", scanners(root), OPEN,
          "`uv run python -m tools.scanner_compare`"),
         ("Whole runs in one process, no lab", rehearsal(root), "", "`make rehearse`"),
+        ("Smoke checks of the fixed build in a kind cluster, installed from the Helm chart",
+         kubernetes(root), "", "`make kind-smoke`"),
         ("Rows where the attack worked", f"{OPEN} of 16", f"{OPEN} of 8", quick),
         ("Rows with a correct alert", f"{OPEN} of 16", f"{OPEN} of 8", quick),
         ("Rows where the evidence turned red", f"{OPEN} of 18", f"{OPEN} of 9", quick),

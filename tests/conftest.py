@@ -1,7 +1,7 @@
 """Markers, Hypothesis profiles and the order in which a test gets its marker.
 
-Every test carries exactly one of `unit`, `db` and `lab` (TESTING 1). A test that names none is
-`unit`; so a test that needs Docker and forgot to say so fails in the job without Docker.
+Every test carries exactly one of `unit`, `db`, `lab` and `k8s` (TESTING 1). A test that names none
+is `unit`; so a test that needs Docker and forgot to say so fails in the job without Docker.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from hypothesis import HealthCheck, settings
 
 from tests.support import Api, TestDatabase, running_api
 
-KINDS = ("unit", "db", "lab")
+KINDS = ("unit", "db", "lab", "k8s")
 
 _common = {
     "deadline": None,

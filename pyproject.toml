@@ -46,6 +46,7 @@ filterwarnings = [
 markers = [
     "unit: no Docker",
     "db: needs the development database (make dev-up) or the CI service container",
+    "k8s: needs helm (make chart-test); renders the chart, starts nothing",
     "lab: local only, started by the owner, never in CI",
     "slow: nightly",
     "needs_authz: part of an M1 test that needs an allowed request; due in M2",
