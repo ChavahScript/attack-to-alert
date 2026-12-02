@@ -41,13 +41,13 @@ Step by step, with minutes: [LAB-RUNBOOK.md](LAB-RUNBOOK.md).
 
 Work: M0.1 scope signed (owner); M0.2 scaffold, pins, CI; M0.3 `roe/guard.py`; M0.4 `lab/interlock.py`; M0.5 `make verify-sources`; M0.6 log.
 
-A ticked box means: the command ran on this machine on Dec 1, 2026 and the line is in LOG.md. Nothing has run in CI yet, and a box that also asks for CI stays open. The owner declares a milestone done.
+A ticked box means: the command ran on this machine on Dec 1, 2026 and the line is in LOG.md. A box that also asks for CI is ticked only with the id of a green run; the first runs on GitHub are those of 2dc5f84 (LOG.md). The owner declares a milestone done.
 
 Done when:
 
 - [x] T0.01 to T0.10 and T0.13 to T0.15 pass (T0.14 on the file the owner is to put in place).
 - [ ] `roe/scope.yaml` exists on this machine, typed and dated by the owner; RULES-OF-ENGAGEMENT section 1 and LOG.md say so. (Needed before the first lab run, not for building.)
-- [ ] CI is green (not pushed yet); every action is pinned to 40 hex characters (T5.03 passes).
+- [x] CI is green; every action is pinned to 40 hex characters (T5.03 passes in the job `workflows`). At 2dc5f84: `ci` run 46784261222, `scan` run 46784261166. `nightly` has not run yet.
 
 ### M1. Target
 
@@ -102,7 +102,7 @@ Work: M5.1 jobs, permissions, pins; M5.2 planted findings and the "0 scanned" fa
 
 Done when:
 
-- [ ] T5.01 to T5.07 pass; every scanner job is red on an empty target; only own tests, own rules and `triage` block. (Here: the unit tests pass; the planted and the empty target ran with the real Semgrep, gitleaks, zizmor and pip-audit. osv-scanner, Grype, Syft in the job `image`, the stock packs and CodeQL only run in CI.)
+- [ ] T5.01 to T5.07 pass; every scanner job is red on an empty target; only own tests, own rules and `triage` block. (Here: the unit tests pass; the planted and the empty target ran with the real Semgrep, gitleaks, zizmor and pip-audit, and in `scan` run 46784261166 also with osv-scanner, Grype, Syft and the stock packs. CodeQL is GitHub's default setup of code scanning, a repository setting and no job; it is not switched on and has not run.)
 - [x] No job has a secret; `permissions: {}` at the top of every workflow.
 - [ ] Every finding has a dated decision; accepted ones are accepted by the owner.
 
@@ -231,7 +231,7 @@ What was cut or left open, with the date and the reason. Every entry stays.
 | 2026-12-01 | modules A to G | after V1 |
 | 2026-12-01 | the lab: not started; T0.12, T0.16, T3.19, T3.20, T3.23, T6.17 to T6.19, every row, lab days, all lab evidence | only the owner starts it, with a signed scope |
 | 2026-12-01 | `make evasion` and `make ablate` (DETECTION 10, 11), T4.25 | section 8, item 2; the targets were removed from the Makefile instead of failing |
-| 2026-12-01 | CodeQL, stock Semgrep packs, Schemathesis on W01 to W15, osv-scanner, Grype: `[X]` in the scanner comparison | they belong to CI, which has not run |
+| 2026-12-01 | CodeQL, stock Semgrep packs, Schemathesis on W01 to W15: `[X]` in the scanner comparison | the stock packs run in the job `scanner-compare` of `nightly`, which has not run yet; no job runs Schemathesis on the patched trees; CodeQL needs code scanning switched on, a repository setting that only the owner changes |
 | 2026-12-01 | T7.07, five checks performed again from the written procedure | needs a session that has not seen the check code |
 | 2026-12-01 | adversarial review | next; first `harness/`, `tools/heldout.py`, `evalkit/table.py`, `lab/lab_up.sh`, `lab/weak.sh` (AGENT-WORKFLOW 5.4) |
 | 2026-12-01 | the tags `tests-freeze-1`, `budget-1`, `rules-freeze-1`, `tests-freeze-2` and the held-out sessions | after the review; the commands exist (`tools.heldout`, `evalkit.freeze`) |
