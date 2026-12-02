@@ -158,3 +158,5 @@ Found and fixed in the documents: section 5.5 of docs/AGENT-WORKFLOW.md, items 2
 Not checked: `uv run python -m tools.scanner_compare` (needs Semgrep in `scratch/scanners`); the nightly workflow; CodeQL (code scanning is not switched on); `make bench-audit`; anything of the lab.
 
 Open: `results/measured.json` writes `"of": "14 routes", "passed": 1` for the three layer tests, which reads as 1 of 14 (the label is made by `tools/measure.py`); the decisions of `suppressions.yaml` and the Grype findings wait for the owner; the author field of the commits.
+
+CI at 1fbac03, with the commits of both reviews: `ci` 46789048571 green (unit 2663 passed, 39 skipped, 2702 collected against a floor of 2500; db 503 passed; kill-matrix "commit 1fbac03b05a6, 43 test functions on each tree", "18 of 18 patches killed by their named tests"); `scan` 46789048396 green (gitleaks 123 commits, 6 findings; Grype 226 and 101 as before; triage "9 documents, 339 of 339 findings read, 0 problems").
