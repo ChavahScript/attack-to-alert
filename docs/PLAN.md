@@ -231,7 +231,8 @@ What was cut or left open, with the date and the reason. Every entry stays.
 | 2026-12-01 | modules A to G | after V1 |
 | 2026-12-01 | the lab: not started; T0.12, T0.16, T3.19, T3.20, T3.23, T6.17 to T6.19, every row, lab days, all lab evidence | only the owner starts it, with a signed scope |
 | 2026-12-01 | `make evasion` and `make ablate` (DETECTION 10, 11), T4.25 | section 8, item 2; the targets were removed from the Makefile instead of failing |
-| 2026-12-01 | CodeQL, stock Semgrep packs, Schemathesis on W01 to W15: `[X]` in the scanner comparison | the stock packs run in the job `scanner-compare` of `nightly`, which has not run yet; no job runs Schemathesis on the patched trees; CodeQL needs code scanning switched on, a repository setting that only the owner changes |
+| 2026-12-01 | CodeQL, stock Semgrep packs, Schemathesis on W01 to W15, osv-scanner, Grype: `[X]` in the scanner comparison | they belong to CI, which has not run |
+| 2026-12-01 | the row above, later that evening: osv-scanner and Grype ran in `scan` run 46784261166; stock packs, Schemathesis and CodeQL on W01 to W15 are still `[X]` | the stock packs run in the job `scanner-compare` of `nightly`, which has not run yet; no job runs Schemathesis on the patched trees; CodeQL needs code scanning switched on, a repository setting that only the owner changes |
 | 2026-12-01 | T7.07, five checks performed again from the written procedure | needs a session that has not seen the check code |
 | 2026-12-01 | adversarial review | next; first `harness/`, `tools/heldout.py`, `evalkit/table.py`, `lab/lab_up.sh`, `lab/weak.sh` (AGENT-WORKFLOW 5.4) |
 | 2026-12-01 | the tags `tests-freeze-1`, `budget-1`, `rules-freeze-1`, `tests-freeze-2` and the held-out sessions | after the review; the commands exist (`tools.heldout`, `evalkit.freeze`) |
