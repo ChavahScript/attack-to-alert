@@ -37,6 +37,9 @@ from scenarios.outside import parse as parse_list
 TREE = ("payables", "migrations", "idp", "collector", "respond", "lab", "roe", "pyproject.toml",
         "uv.lock", ".python-version", ".github/workflows/scan.yml")  # fmt: skip
 CONTROLS = ("c03", "c04", "c07")
+# SPEC 11.6: the hashes of the outside attacks are committed before the release that freezes the
+# rules, so the list must be in that tag. The rows only need theirs after the start tag.
+HASHED_BEFORE = {"outside": "rules-freeze-1"}
 OPENAPI = (
     "import json; from pathlib import Path; from payables.app import create_app;"
     "from assurance.inventory import _no_deps;"
@@ -175,6 +178,11 @@ def deliver(root: Path, which: str, folder: Path, record: Path) -> list[str]:
         raise TooEarly(f"{it.hashes} is not committed")
     if heldout.git(root, "diff", "--quiet", "HEAD", "--", it.hashes).returncode:
         raise TooEarly(f"{it.hashes} is not as committed")
+    if (tag := HASHED_BEFORE.get(which)) and (
+        heldout.git(root, "cat-file", "-e", f"{tag}:{it.hashes}").returncode
+        or heldout.git(root, "diff", "--quiet", tag, "--", it.hashes).returncode
+    ):
+        raise TooEarly(f"{it.hashes} is not the list that {tag} holds: hashes come first")
     hashes = heldout.listed((root / it.hashes).read_text(encoding="ascii"), it.names)
     for name, value in hashes.items():
         if heldout.sha256((source / name).read_bytes()) != value:

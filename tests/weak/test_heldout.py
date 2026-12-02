@@ -366,6 +366,59 @@ def test_hashes_of_the_outside_set_come_before_the_release(repo: Path, tmp_path:
     assert (repo / "scenarios/outside.sha256").read_text().count("  O") == 6
 
 
+def test_the_outside_list_is_in_the_release_before_its_files_come_in(
+    repo: Path, tmp_path: Path
+) -> None:
+    """SPEC 11.6: the hash of the outside attacks is committed before `rules-freeze-1`."""
+    run(repo, "tag", "tests-freeze-1")
+    folder = written(tmp_path / "s", "outside")
+    record = tmp_path / "session.txt"
+    record.write_text("the record")
+    deliver = ("deliver", "outside", str(folder), "--record", str(record))
+    assert call(repo, "hash", "outside", str(folder)) == 0
+    run(repo, "tag", "rules-freeze-1")
+    commit(repo, "hashes, after the release")
+    assert call(repo, *deliver) == 77
+    assert not (repo / "data/outside").exists()
+
+
+def test_an_outside_list_written_again_after_the_release_is_refused(
+    repo: Path, tmp_path: Path
+) -> None:
+    run(repo, "tag", "tests-freeze-1")
+    folder = written(tmp_path / "s", "outside")
+    record = tmp_path / "session.txt"
+    record.write_text("the record")
+    deliver = ("deliver", "outside", str(folder), "--record", str(record))
+    assert call(repo, "hash", "outside", str(folder)) == 0
+    commit(repo, "hashes")
+    run(repo, "tag", "rules-freeze-1")
+    (folder / "out" / "O1.jsonl").write_text(
+        '{"who": "u-t1-clerk", "method": "GET", "path": "/"}\n'
+    )
+    listed = repo / SETS["outside"].hashes
+    lines = listed.read_text().splitlines()
+    value = hashlib.sha256((folder / "out" / "O1.jsonl").read_bytes()).hexdigest()
+    listed.write_text("".join(f"{value}  O1.jsonl\n" if "O1" in x else x + "\n" for x in lines))
+    commit(repo, "hashes again")
+    assert call(repo, *deliver) == 77
+    assert not (repo / "data/outside").exists()
+
+
+def test_an_outside_list_committed_before_the_release_is_delivered(
+    repo: Path, tmp_path: Path
+) -> None:
+    run(repo, "tag", "tests-freeze-1")
+    folder = written(tmp_path / "s", "outside")
+    record = tmp_path / "session.txt"
+    record.write_text("the record")
+    assert call(repo, "hash", "outside", str(folder)) == 0
+    commit(repo, "hashes")
+    run(repo, "tag", "rules-freeze-1")
+    assert call(repo, "deliver", "outside", str(folder), "--record", str(record)) == 0
+    assert (repo / "data/outside/O1.jsonl").exists()
+
+
 def test_the_owner_reads_at_a_terminal(
     repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
