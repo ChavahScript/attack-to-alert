@@ -1,4 +1,4 @@
-# Attack-to-Alert
+# Attack-to-Alert: Security Control Testbed
 
 A small invoice-approval API whose security controls are switched off one at a time, in several ways. Each broken build is attacked, and four things are measured per row: did the attack work, did an alert fire and how fast, did the audit evidence notice, and how long did it take to contain.
 
