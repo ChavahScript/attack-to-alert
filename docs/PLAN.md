@@ -41,7 +41,7 @@ Step by step, with minutes: [LAB-RUNBOOK.md](LAB-RUNBOOK.md).
 
 Work: M0.1 scope signed (owner); M0.2 scaffold, pins, CI; M0.3 `roe/guard.py`; M0.4 `lab/interlock.py`; M0.5 `make verify-sources`; M0.6 log.
 
-A ticked box means: the command ran on this machine on Dec 1, 2026 and the line is in LOG.md. A box that also asks for CI is ticked only with the id of a green run; the first runs on GitHub are those of 2dc5f84 (LOG.md). The owner declares a milestone done.
+A ticked box means: the command ran on this machine on Dec 1, 2026 and the line is in LOG.md. A box that also asks for CI is ticked only with the id of a green run; the runs of 2dc5f84 are the first of both workflows, `ci` and `scan` (LOG.md). The owner declares a milestone done.
 
 Done when:
 
@@ -235,6 +235,7 @@ What was cut or left open, with the date and the reason. Every entry stays.
 | 2026-12-01 | the row above, later that evening: osv-scanner and Grype ran in `scan` run 46784261166; stock packs, Schemathesis and CodeQL on W01 to W15 are still `[X]` | the stock packs run in the job `scanner-compare` of `nightly`, which has not run yet; no job runs Schemathesis on the patched trees; CodeQL needs code scanning switched on, a repository setting that only the owner changes |
 | 2026-12-01 | T7.07, five checks performed again from the written procedure | needs a session that has not seen the check code |
 | 2026-12-01 | adversarial review | next; first `harness/`, `tools/heldout.py`, `evalkit/table.py`, `lab/lab_up.sh`, `lab/weak.sh` (AGENT-WORKFLOW 5.4) |
+| 2026-12-01 | the row above, later that evening: a first review of the code and a review of the claims ran (LOG.md; AGENT-WORKFLOW 5.5); 7 items of the first and 3 of the second are open | they need the owner, a lab script or a decision |
 | 2026-12-01 | the tags `tests-freeze-1`, `budget-1`, `rules-freeze-1`, `tests-freeze-2` and the held-out sessions | after the review; the commands exist (`tools.heldout`, `evalkit.freeze`) |
 | 2026-12-01 | networks and log export of the lab day (DETECTION 9): people who change address, a browser that updates itself | the generator has one address; the day then shows fewer false alerts of R08 than the text promises, and must say so |
 | 2026-12-01 | size guides of SPEC 1.3: the single modules have 1,315 lines against 900 (`make loc`) | correctness first; the guides stay as a wish, and the pure modules can still be read in one sitting each |
