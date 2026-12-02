@@ -127,7 +127,7 @@ A session that had built nothing read the repository as pushed (2dc5f84), LOG.md
 Found and fixed:
 
 1. A command of the results table, `python -m tools.scanner_compare`, runs whatever `python` comes first on the path. It is `uv run python -m ...` now, and `test_t7_05_every_command_runs_as_written` failed first (bbeffac).
-2. A fresh clone ran `make test` before `make verify-sources`, so 30 tests of identifiers were skipped without a word: 2647 passed, 39 skipped; with the catalogs first, 2677 passed, 9 skipped (3556381).
+2. A fresh clone ran `make test` before `make verify-sources`, so the 6 tests that need the catalogs were skipped without a word: 39 skipped at 2dc5f84, 33 with the catalogs first (fe63304). Of the 33, 24 compare with RSigma and pySigma and run once `make engine-diff` has fetched them; the README says so now (3556381 and later). The message of 3556381 gives 2677 passed, 9 skipped for the new order: that run had RSigma and pySigma already, so the number is wrong for a fresh clone.
 3. Three counts of the README did not say what they leave out: alerts scored false in the rehearsal (4 in C02.F2, 3 in C04.F1), the row C09.F4 among the own patch rows, the repeated ordered alerts of RSigma and SQLite, 219 and 126 (3556381, 6e213d3).
 4. The README showed the design before the results. Results, what is not claimed and the quick start come first now (3556381).
 5. This file said that the owner decides merges, in a role marked "continuous". Sessions committed to `main` directly, and no review by a person is recorded.

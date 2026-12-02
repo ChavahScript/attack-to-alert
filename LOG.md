@@ -133,7 +133,8 @@ Ran on this Mac, shared with other work (load average 5 to 48, so no time is a m
 | Command | Last line |
 |---|---|
 | `uv run python -m tools.fresh_clone FOLDER` (T7.04) | 11 of 11 commands exit 0: test 2647 passed, 39 skipped (no catalogs yet); lint, types, threats; verify-sources 12 sources, 0 problems; rules-check 309 passed; dev-up; row-security; test-db 524 passed, 2 skipped; kill-matrix 18 of 18; rehearse 17 rows, 16 as expected; dev-down; changed files in the clone: `results/rehearsal.csv` |
-| `make test` after `make verify-sources` | 2677 passed, 9 skipped |
+| `make test` after `make verify-sources` and `make engine-diff` (catalogs, RSigma and pySigma there) | 2677 passed, 9 skipped |
+| `uv run python -m tools.fresh_clone FOLDER` at fe63304, the quick start without Docker, catalogs first | test 2669 passed, 33 skipped (24 need RSigma or pySigma, 6 a scanner, 2 the database, 1 the nightly profile); rules-check 312 passed; changed files in the clone: none. The message of 3556381 gives 2677 passed, 9 skipped for this order: that run had RSigma and pySigma already |
 | `make engine-oracle` | 60,000 streams, 128,256 firing points, 0 differences; `results/engine-oracle.json` equal but for its commit |
 | `make engine-diff` (RSigma fetched by the command) | `results/engine-diff.json` equal byte for byte, at 2dc5f84 |
 | `uv run --locked --group engine-diff pytest -q tests/engine/test_others.py` | 25 passed |

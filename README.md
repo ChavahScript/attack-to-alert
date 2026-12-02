@@ -71,6 +71,8 @@ make lint && make types && make threats
 make rules-check            # 12 rules, 24 fixtures, identifiers in force
 ```
 
+In a fresh clone `make test` skips a few dozen tests (`uv run pytest -q -m unit -rs` says why): most compare with RSigma and pySigma and run after `make engine-diff` has fetched them; the others need a scanner, the database or the nightly profile.
+
 ```sh
 make dev-up                 # the fixed build on 127.0.0.1:8000, its database on 127.0.0.1:5434
 make row-security           # the table of SPEC 5.4, on this PostgreSQL
