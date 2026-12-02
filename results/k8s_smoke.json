@@ -1,5 +1,5 @@
 {
- "commit": "debe1cb3368a8469b6d69c007c155f66d538523a",
+ "commit": "450d37f210de7f02338dd7f2deec0c9a31dc6b30",
  "date": "2026-12-02",
  "command": "make kind-smoke",
  "chart": {
@@ -18,13 +18,13 @@
  },
  "image": {
   "tag": "a2a-app:k8s-smoke",
-  "id": "sha256:edb6ed0b72c9beb640c6bd6578aea4b522b161342a4d17087fa89fca78486745"
+  "id": "sha256:003b94567f55f0a1e701209b73be3c982eade003ad1b7b497f6bd8863cb31822"
  },
  "timings_seconds": {
-  "image_build": 1,
+  "image_build": 0,
   "cluster_create": 26,
   "image_load": 2,
-  "helm_install_ready": 23,
+  "helm_install_ready": 17,
   "smoke_suite": 4.5
  },
  "checks": [
