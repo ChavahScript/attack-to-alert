@@ -79,7 +79,7 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | TM31 | 15, weak image | E, I | a weak build is reachable from outside, reaches out, is pushed, or is left running | interlock, lint, no registry name, the checks of SPEC 4.6, watchdog, kill file | (lab) | T0.09 to T0.12, T0.16 | none |
 | TM32 | 12, truth | T | the engine, or a session that builds it, sees the answers | truth folder not mounted; freeze hash; outside files kept out of the repository folder | (method) | T4.24 | none |
 
-32 rows. STRIDE letters covered: S 6 rows, T 12, R 4, I 8, D 4, E 10 (a row can have two). The count is by hand; `make threats` recounts it.
+32 rows. STRIDE letters covered: S 6 rows, T 12, R 4, I 8, D 4, E 10 (a row can have two). The count is written here; `make threats` recounts it from the table and fails on a difference.
 
 ## 4. What is deliberately not modelled
 

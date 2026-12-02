@@ -35,7 +35,7 @@ jobs:
     permissions:
       contents: read
     env:
-      # Fewer collected tests than this means that the run looked at too little. Raised by hand.
+      # Fewer collected tests than this means that the run looked at too little. Raised only in a commit.
       FLOOR: 2500
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

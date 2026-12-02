@@ -42,8 +42,9 @@ Counted at commit f29ff82fc7ae; the commits of the other files of `results/` are
 
 What these numbers are not: the authorization check is exhaustive on a finite universe and says nothing outside it. The streams are synthetic and the comparison holds for the named versions on the named date. The own scanner rules were fitted to this code. A rehearsal has a simulated clock, no containers and no network.
 
-How two rows are counted:
+How three rows are counted:
 
+- "Differences ... streams in order" are firing points that one engine has and the other has not. Apart from them, both other engines repeat an ordered alert at an earlier step once the chain is complete: RSigma 219 times, SQLite 126 ([results/engine-diff.json](results/engine-diff.json); [engine/DIFFERENCES.md](engine/DIFFERENCES.md)).
 - "As `weak/meta.yaml` expects" compares the attack's outcome, the rules that opened and containment. Alerts scored false are not part of it: C02.F2 had 4 and C04.F1 had 3 ([results/rehearsal.csv](results/rehearsal.csv), column `wrong_alerts`). The row that differs is C01.F2: containment came before the step that R06 waits for.
 - "Own patch rows" are 15 of the 16 own rows whose way off is a patch. C09.F4 (EB3) is left out because its evidence is meant to turn PARTIAL, not red ([docs/CONTROLS.md](docs/CONTROLS.md) section 3); the kill matrix covers EB3.
 
