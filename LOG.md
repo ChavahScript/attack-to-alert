@@ -73,7 +73,7 @@ Ran on this Mac, shared with other work (load average 15 to 50, so no time is a 
 | `uv run pytest -q tests/engine/test_properties.py --hypothesis-profile=nightly --hypothesis-show-statistics` at 1940a0f | 16 passed; 13 properties with 5,000 passing cases each, 0 failing |
 | `make engine-diff` | `results/engine-diff.json` made again byte for byte |
 | `uv run --group engine-diff pytest -q tests/engine/test_others.py` | 25 passed |
-| `make measure` at f29ff82 | 110,592 cases, 0 mismatches, 480 allowed; engine mutants 13 of 13, status mutants 13 of 13; 2,686 unit and 526 database tests collected; 136 of 143 test ids of TESTING carried by a test |
+| `make measure` at f29ff82 | 110,592 cases, 0 mismatches, 480 allowed; engine mutants 13 of 13, status mutants 13 of 13; 2,686 unit and 526 database tests collected; 137 of 143 test ids of TESTING carried by a test |
 | `make rehearse` at f29ff82 | 17 of 17 rows ran in one process, 16 as weak/meta.yaml expects |
 | `python -m tools.scanner_compare` at 2acd692 | own rules: 5 for the right reason, 10 missed of 15; 0 findings on the clean tree |
 | `python -m assurance.scan self-test` and `run` for semgrep-own, secrets, workflows, deps-pip-audit | planted finding found and empty target refused, four times; 45 files 0 findings, 95 commits 6 findings (three decided), 3 workflow files 0, 61 packages 0 |

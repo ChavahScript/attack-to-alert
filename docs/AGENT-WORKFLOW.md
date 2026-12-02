@@ -81,7 +81,7 @@ The last line is the one to think about: none of it was found by a test, because
 
 | Claim | Command | Value |
 |---|---|---|
-| test ids of TESTING that a test function carries | `make measure` | 136 of 143. The others: T3.17 (the unpatched row of the kill matrix, which checks it), T4.25 (optional), T7.01 to T7.03 (the drill), T7.07 (a separate session) |
+| test ids of TESTING that a test function carries | `make measure` | 137 of 143. The others: T3.17 (the unpatched row of the kill matrix, which checks it), T4.25 (optional), T7.01 to T7.03 (the drill), T7.07 (a separate session) |
 | authorization against the second table | `make measure` (T2.02) | 0 mismatches of 110,592, 480 allowed |
 | engine against the oracle, random streams in four ways of delivery | `make engine-oracle` | 0 differences in 60,000 streams with 128,256 firing points |
 | the same as properties, absence and caps included | `uv run pytest tests/engine/test_properties.py --hypothesis-profile=nightly` | 13 properties, 5,000 cases each, 0 failing |
