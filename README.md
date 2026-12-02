@@ -4,95 +4,7 @@ A small invoice-approval API whose security controls are switched off one at a t
 
 > **This repository contains deliberately weak code in `weak/`. Do not deploy it.** See [SECURITY.md](SECURITY.md) and [RULES-OF-ENGAGEMENT.md](RULES-OF-ENGAGEMENT.md).
 
-**Status, Dec 1, 2026: built and tested without the lab. The rules of engagement are not signed, no lab was started, so every column of the table below is still `[X]`.** What was measured without a lab stands under [Results](#results). Milestones: [docs/PLAN.md](docs/PLAN.md). Log: [LOG.md](LOG.md). The owner's runbook for the lab: [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md).
-
-## Why it exists
-
-Most security demonstrations show that a tool was installed, or that a set of rules catches the attacks it was written for. This one asks a different question: **when a control stops working, who notices?**
-
-1. **Known truth.** The target is small and built for the purpose. The fixed build is always `main`; a weakness is a patch of at most six lines. Whether an attack worked is read from the database, not from a status code.
-2. **Four columns, one run.** Prevention, detection, audit evidence and containment come from the same run, so they can be compared.
-3. **Held-out rows.** A third of the rows and one set of attacks are written separately, without sight of tests and rules, with their hashes committed first, and are opened only after those are frozen. Own and held-out results are never added together. Misses are printed.
-
-## The table
-
-One line is one control switched off in one way. 9 controls × 3 ways = 27 lines. Example of the form, with no results:
-
-| Row | What is off | Attack | Alert | Evidence | Contain |
-|---|---|---|---|---|---|
-| C02.F3 | the database role got the right to bypass row security, by hand, on the running system | [X], blocked by [X] | rule [X], [X] s | [X] turned red after [X] checks | [X] s |
-| 26 more | [docs/CONTROLS.md](docs/CONTROLS.md) section 8 | | | | |
-
-## Three ways to read it
-
-| You work on | Read the column | Start here, ten minutes | Then |
-|---|---|---|---|
-| application security | Attack | the decision order and allow table, [SPEC](docs/SPEC.md) section 7; the weaknesses, SPEC 8 | [THREAT-MODEL](docs/THREAT-MODEL.md), `payables/authz.py`, `results/kill-matrix.csv` |
-| security operations, detection | Alert (and Contain) | what a rule means and what happens to late events, SPEC 10.4 and 10.10; the twelve rules and what each cannot see, [DETECTION](docs/DETECTION.md) section 2 | `rules/MISSES.md`, `engine/window.py` |
-| governance, risk, audit | Evidence | when evidence counts, SPEC 12.2; how evidence must turn red, and the rows to think about before the run, [CONTROLS](docs/CONTROLS.md) sections 3 and 7 | `out/matrix.md`, `out/register.md`, [GOVERNANCE](docs/GOVERNANCE.md), `gov/policies/` |
-
-`out/` is generated; it says `NOT_EVIDENCED` until the first evidence of CI and lab is there.
-
-## What it does not claim
-
-- Not a penetration test, a red team or a bug hunt. The only system attacked is the owner's own, with attacks written for it.
-- Not a SIEM and not SOC experience. The engine runs over files in a lab. No incident was handled; a drill is a later step and has not happened.
-- Not the first engine that runs Sigma rules; others do. What is measured is what late events, ties and time bins cost on the same stream, for a named version on a named date.
-- Not compliance with anything. Controls **support** NIST CSF 2.0 and SP 800-53 identifiers. No percentage of a framework is printed.
-- Not evidence about a company. Traffic is synthetic and numbers are small.
-- Not graded by outside people. Held-out rows are written separately from the tests; that is not the same as an independent person.
-- Not a response time. In the table the harness approves containment at once; the Contain column is machine time.
-- Nothing is run against a third party, and there is no exploit for any product here.
-
-## How it works
-
-```mermaid
-flowchart LR
-  H["harness + guard"] --> A["payables API<br/>fixed, or one control off"]
-  A --> D[("PostgreSQL 18<br/>forced row security, audit chain")]
-  D --> C["collector"] --> E["event-time engine<br/>12 rules"] --> L["alerts"]
-  L --> R["containment<br/>with typed approval"] --> D
-  W["witness"] --> D
-  W --> T["truth"]
-  V["checks: static, behaviour,<br/>live, inventory"] --> S["status, residual risk"]
-  T --> P["the one table"]
-  L --> P
-  R --> P
-  S --> P
-```
-
-- The API has 14 routes, three tenants and a maker-checker rule. Authorization is one pure function; PostgreSQL row security is a second layer. Each is tested with the other switched off.
-- Every decision leaves one event that names the caller's tenant and the object's owner. Events are chained by hash, with an anchor the application cannot write, and the whole chain is walked again every minute.
-- The engine has a meaning for late events, equal times and absence, and is compared with a slow oracle that was written first.
-- Evidence can fail: it ages, it is tied to a digest of what it checked (and, for live checks, to the running lab), its population comes from a separate inventory, a re-run cannot clear a failure, and nothing on an empty population is ever green.
-- Residual risk is computed from control status and measured blast.
-
-Full rules, examples and test vectors: [docs/SPEC.md](docs/SPEC.md).
-
-## Quick start
-
-Without a lab, from a fresh clone. Needs [uv](https://docs.astral.sh/uv/); the second half also Docker Engine 28 or newer.
-
-```sh
-make setup                  # uv installs Python 3.13 and the locked packages
-make test                   # guard, tokens, authorization, engine, score, assurance: no Docker
-make lint && make types && make threats
-make verify-sources         # once, 62 MB: pinned standards, by hash
-make rules-check            # 12 rules, 24 fixtures, identifiers in force
-```
-
-```sh
-make dev-up                 # the fixed build on 127.0.0.1:8000, its database on 127.0.0.1:5434
-make row-security           # the table of SPEC 5.4, on this PostgreSQL
-make test-db                # database, API, layers, killers
-make kill-matrix            # every planted weakness must be killed by its named test, in process
-make rehearse               # whole runs in one process, nothing listens
-make dev-down
-```
-
-More: `make mutants`, `make engine-oracle`, `make measure`, `make status`, `make matrix`, `make trace`; `make engine-diff` after `uv sync --group engine-diff`.
-
-With the lab, only by the owner, at a terminal, offline, with a scope signed for their own machine: [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md). `make row ROW=C03.F2 QUICK=1` is one row, `make rows QUICK=1` and `make table QUICK=1` are the quick table (one seed per row, about 3 hours at the machine, an estimate; measured: [X]), `make rows` and `make table` the full one. Lab commands refuse unless the interlocks pass ([docs/SPEC.md](docs/SPEC.md) section 4). The quick table prints counts only and no intervals (SPEC 11.7).
+**Status, Dec 1, 2026: built and tested without the lab. The rules of engagement are not signed and no lab was started, so every column of [the table](#the-table) is still `[X]`.** What was measured without a lab follows right below; each number names the command that made it, and the commands of [Quick start](#quick-start) run from a fresh clone. Milestones: [docs/PLAN.md](docs/PLAN.md). Log: [LOG.md](LOG.md). The owner's runbook for the lab: [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md).
 
 ## Results
 
@@ -129,6 +41,99 @@ Counted at commit f29ff82fc7ae; the commits of the other files of `results/` are
 <!-- end of results -->
 
 What these numbers are not: the authorization check is exhaustive on a finite universe and says nothing outside it. The streams are synthetic and the comparison holds for the named versions on the named date. The own scanner rules were fitted to this code. A rehearsal has a simulated clock, no containers and no network.
+
+How two rows are counted:
+
+- "As `weak/meta.yaml` expects" compares the attack's outcome, the rules that opened and containment. Alerts scored false are not part of it: C02.F2 had 4 and C04.F1 had 3 ([results/rehearsal.csv](results/rehearsal.csv), column `wrong_alerts`). The row that differs is C01.F2: containment came before the step that R06 waits for.
+- "Own patch rows" are 15 of the 16 own rows whose way off is a patch. C09.F4 (EB3) is left out because its evidence is meant to turn PARTIAL, not red ([docs/CONTROLS.md](docs/CONTROLS.md) section 3); the kill matrix covers EB3.
+
+## What it does not claim
+
+- Not a penetration test, a red team or a bug hunt. The only system attacked is the owner's own, with attacks written for it.
+- Not a SIEM and not SOC experience. The engine runs over files in a lab. No incident was handled; a drill is a later step and has not happened.
+- Not the first engine that runs Sigma rules; others do. What is measured is what late events, ties and time bins cost on the same stream, for a named version on a named date.
+- Not compliance with anything. Controls **support** NIST CSF 2.0 and SP 800-53 identifiers. No percentage of a framework is printed.
+- Not evidence about a company. Traffic is synthetic and numbers are small.
+- Not graded by outside people. Held-out rows are written separately from the tests; that is not the same as an independent person.
+- Not a response time. In the table the harness approves containment at once; the Contain column is machine time.
+- Nothing is run against a third party, and there is no exploit for any product here.
+
+## Quick start
+
+Without a lab, from a fresh clone. Needs [uv](https://docs.astral.sh/uv/); the second half also Docker Engine 28 or newer. `uv run python -m tools.fresh_clone FOLDER` clones the repository into an empty folder and runs both blocks there (T7.04).
+
+```sh
+make setup                  # uv installs Python 3.13 and the locked packages
+make verify-sources         # once, 62 MB: pinned standards, by hash; the identifier tests need them
+make test                   # guard, tokens, authorization, engine, score, assurance: no Docker
+make lint && make types && make threats
+make rules-check            # 12 rules, 24 fixtures, identifiers in force
+```
+
+```sh
+make dev-up                 # the fixed build on 127.0.0.1:8000, its database on 127.0.0.1:5434
+make row-security           # the table of SPEC 5.4, on this PostgreSQL
+make test-db                # database, API, layers, killers
+make kill-matrix            # every planted weakness must be killed by its named test, in process
+make rehearse               # whole runs in one process, nothing listens
+make dev-down
+```
+
+More: `make mutants`, `make engine-oracle`, `make measure`, `make status`, `make matrix`, `make trace`; `make engine-diff` after `uv sync --group engine-diff`.
+
+With the lab, only by the owner, at a terminal, offline, with a scope signed for their own machine: [docs/LAB-RUNBOOK.md](docs/LAB-RUNBOOK.md). `make row ROW=C03.F2 QUICK=1` is one row, `make rows QUICK=1` and `make table QUICK=1` are the quick table (one seed per row, about 3 hours at the machine, an estimate; measured: [X]), `make rows` and `make table` the full one. Lab commands refuse unless the interlocks pass ([docs/SPEC.md](docs/SPEC.md) section 4). The quick table prints counts only and no intervals (SPEC 11.7).
+
+## Why it exists
+
+Most security demonstrations show that a tool was installed, or that a set of rules catches the attacks it was written for. This one asks a different question: **when a control stops working, who notices?**
+
+1. **Known truth.** The target is small and built for the purpose. The fixed build is always `main`; a weakness is a patch of at most six lines. Whether an attack worked is read from the database, not from a status code.
+2. **Four columns, one run.** Prevention, detection, audit evidence and containment come from the same run, so they can be compared.
+3. **Held-out rows.** A third of the rows and one set of attacks are written separately, without sight of tests and rules, with their hashes committed first, and are opened only after those are frozen. Own and held-out results are never added together. Misses are printed.
+
+## The table
+
+One line is one control switched off in one way. 9 controls × 3 ways = 27 lines. Example of the form, with no results:
+
+| Row | What is off | Attack | Alert | Evidence | Contain |
+|---|---|---|---|---|---|
+| C02.F3 | the database role got the right to bypass row security, by hand, on the running system | [X], blocked by [X] | rule [X], [X] s | [X] turned red after [X] checks | [X] s |
+| 26 more | [docs/CONTROLS.md](docs/CONTROLS.md) section 8 | | | | |
+
+## Three ways to read it
+
+| You work on | Read the column | Start here, ten minutes | Then |
+|---|---|---|---|
+| application security | Attack | the decision order and allow table, [SPEC](docs/SPEC.md) section 7; the weaknesses, SPEC 8 | [THREAT-MODEL](docs/THREAT-MODEL.md), `payables/authz.py`, `results/kill-matrix.csv` |
+| security operations, detection | Alert (and Contain) | what a rule means and what happens to late events, SPEC 10.4 and 10.10; the twelve rules and what each cannot see, [DETECTION](docs/DETECTION.md) section 2 | `rules/MISSES.md`, `engine/window.py` |
+| governance, risk, audit | Evidence | when evidence counts, SPEC 12.2; how evidence must turn red, and the rows to think about before the run, [CONTROLS](docs/CONTROLS.md) sections 3 and 7 | `out/matrix.md`, `out/register.md`, [GOVERNANCE](docs/GOVERNANCE.md), `gov/policies/` |
+
+`out/` is generated; it says `NOT_EVIDENCED` until the first evidence of CI and lab is there.
+
+## How it works
+
+```mermaid
+flowchart LR
+  H["harness + guard"] --> A["payables API<br/>fixed, or one control off"]
+  A --> D[("PostgreSQL 18<br/>forced row security, audit chain")]
+  D --> C["collector"] --> E["event-time engine<br/>12 rules"] --> L["alerts"]
+  L --> R["containment<br/>with typed approval"] --> D
+  W["witness"] --> D
+  W --> T["truth"]
+  V["checks: static, behaviour,<br/>live, inventory"] --> S["status, residual risk"]
+  T --> P["the one table"]
+  L --> P
+  R --> P
+  S --> P
+```
+
+- The API has 14 routes, three tenants and a maker-checker rule. Authorization is one pure function; PostgreSQL row security is a second layer. Each is tested with the other switched off.
+- Every decision leaves one event that names the caller's tenant and the object's owner. Events are chained by hash, with an anchor the application cannot write, and the whole chain is walked again every minute.
+- The engine has a meaning for late events, equal times and absence, and is compared with a slow oracle that was written first.
+- Evidence can fail: it ages, it is tied to a digest of what it checked (and, for live checks, to the running lab), its population comes from a separate inventory, a re-run cannot clear a failure, and nothing on an empty population is ever green.
+- Residual risk is computed from control status and measured blast.
+
+Full rules, examples and test vectors: [docs/SPEC.md](docs/SPEC.md).
 
 ## Repository map
 
