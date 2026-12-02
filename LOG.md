@@ -121,3 +121,39 @@ FAULT  2026-12-01  found by: review  smallest input: `tools.heldout hash outside
 Ran (command -> last line of output): `uv run pytest -q -m unit` -> 2693 passed, 9 skipped; `make lint`, `make types` -> all checks passed, no issues in 141 source files. The database, lab and owner-only tests were not run.
 
 Open after the review, not changed because a test of them needs the owner, a lab script or a decision: `lab/dev_up.sh` and `lab/lab_up.sh` build `a2a-app:main` from the working tree, clean or not, so a patch left in the tree would run as `main` on 127.0.0.1:8000; `lab/lab_up.sh` takes `A2A_IMAGE` and `A2A_MIGRATIONS` from the calling shell for the start that should be the fixed build; LU5 in `lab/lab_up.sh` takes an owner of spaces and does not ask the guard's own rule 1 (GX60); `lab/weak.sh` builds with the `lab/Dockerfile` of the patched tree, which a held-out C09 row may change, and C09 rows need no image; a held-out patch of `migrations/` is not held to the words that a `sql` row may not use; `evalkit/opening.py` reads `scenarios/outside.sha256` from the working tree and not as committed; the brief of the rows lets C09 change `uv.lock`, the form check does not.
+
+### 2026-12-01  review of claims, reproducibility and presentation
+
+A session that had built nothing read the repository as pushed (2dc5f84), this log, the history and the CI runs, and none of the records of the building sessions ([docs/AGENT-WORKFLOW.md](docs/AGENT-WORKFLOW.md) section 5.5). No lab, weak build, drift or attack run was started. The fixed build ran on 127.0.0.1 from clones in a folder outside the repository and was stopped each time: at 2dc5f84, and at aefafa4 and 7d76425 to run a number of section 5.2 again.
+
+Changed: README (results, what is not claimed and the quick start come first; the catalogs are fetched before the tests; three counts say what they leave out; the scanner command runs through `uv run`), `tools/readme.py` and `tests/ci/test_readme.py` (a command beside a number is a target of the Makefile or starts with `uv run`), docs/AGENT-WORKFLOW.md (the owner's part as it is, both reviews, isolation and its limits, section 5.5), docs/PLAN.md (the CI runs, CodeQL, the reviews), docs/THREAT-MODEL.md and `.github/workflows/ci.yml` (two sentences that read as manual work). Nothing in `results/` was written again.
+
+Ran on this Mac, shared with other work (load average 5 to 48, so no time is a measurement), in fresh clones of 2dc5f84:
+
+| Command | Last line |
+|---|---|
+| `uv run python -m tools.fresh_clone FOLDER` (T7.04) | 11 of 11 commands exit 0: test 2647 passed, 39 skipped (no catalogs yet); lint, types, threats; verify-sources 12 sources, 0 problems; rules-check 309 passed; dev-up; row-security; test-db 524 passed, 2 skipped; kill-matrix 18 of 18; rehearse 17 rows, 16 as expected; dev-down; changed files in the clone: `results/rehearsal.csv` |
+| `make test` after `make verify-sources` | 2677 passed, 9 skipped |
+| `make engine-oracle` | 60,000 streams, 128,256 firing points, 0 differences; `results/engine-oracle.json` equal but for its commit |
+| `make engine-diff` (RSigma fetched by the command) | `results/engine-diff.json` equal byte for byte, at 2dc5f84 |
+| `uv run --locked --group engine-diff pytest -q tests/engine/test_others.py` | 25 passed |
+| `uv run --locked pytest -q tests/engine/test_properties.py --hypothesis-profile=nightly --hypothesis-show-statistics` | 16 passed; 13 properties with 5,000 passing cases each, 0 failing |
+| `make kill-matrix` | 18 of 18 patches killed by their named tests; `results/kill-matrix.csv` the same lines |
+| `make rehearse` | `results/rehearsal.csv` equal but for its commit column |
+| `make mutants` | 324 mutants; 319 killed, 5 survived; `results/mutants.md` the same |
+| `make measure` with `make dev-up` | `results/measured.json` equal but for its commit and date |
+| `make loc` | sum of the single modules 1315 |
+| `make rehearse` at aefafa4, the commit before 7d76425 | 17 of 17 rows ran in one process, 9 as weak/meta.yaml expects; R08 opened beyond the expectation in C01.F2, C02.F2, C02.F3, C03.F1, C03.F2, C04.F1, C04.F2 |
+| `uv run python -m tools.rehearse --only C02.F2,PAIR1,C01.F2` at 7d76425 | 3 of 3 rows ran in one process, 2 as weak/meta.yaml expects (C01.F2 as at 2dc5f84) |
+
+CI on GitHub. The entry above says that nothing had run there; two runs had: `ci` 46749927785 at 7d7d40f failed (0 tests collected against a floor of 1, before any test file existed) and `ci` 46751445920 at dda0a86 was green. At 2dc5f84 (pushed Dec 1, 20:04): `ci` 46784261222 green: unit 2647 passed, 39 skipped, 2686 collected against a floor of 2500; db 503 passed; kill-matrix "commit 2dc5f843a6bd, 43 test functions on each tree", "18 of 18 patches killed by their named tests"; rules 309 passed; lint, types (141 source files), threats clean. `scan` 46784261166 green; triage "9 documents, 339 of 339 findings read, 0 problems": semgrep-own 45 files, 0 findings; semgrep-stock 298 files, 6; gitleaks 8.30.1 109 commits, 6; zizmor 3 workflow files, 0; pip-audit 2.10.1 and osv-scanner 2.7.1 61 packages, 0 each; Grype 0.122.1 (database of Dec 1) 226 findings over 113 components of `a2a-app:main`, 101 over 58 of `postgres:18-alpine`, 0 on `uv.lock`. `nightly` has not run.
+
+Searched: tracked files with `git grep` for names, e-mail addresses, home paths, host names, account ids and the owner's other products: none (the one home path is the test value `/Users/somebody` of CL12). The whole history with `git log -p --all` for keys, tokens, private keys, JWTs and 12-digit numbers: none outside the planted test values, which are what gitleaks reports and `suppressions.yaml` decides. Every author and committer address is a GitHub noreply address; the author field comes from the repository's git config, and only a rewrite of history, the owner's decision, could change it. Commit messages and tracked files for words about who wrote what: none.
+
+FAULT  2026-12-01  found by: review of claims  smallest input: `python -m tools.scanner_compare`, pasted from the results table  cause: `tools/readme.py` printed a bare python, which is whatever comes first on the path  fixed in: bbeffac  test added: test_t7_05_every_command_runs_as_written
+
+Found and fixed in the documents: section 5.5 of docs/AGENT-WORKFLOW.md, items 2 to 10. Among them: a fresh clone skipped 30 identifier tests because `make test` came before `make verify-sources`; the owner was said to decide merges; "7 of 17 rows" had no command; `results/engine-diff.json` had no commit in this log (it is 2dc5f84 now, above).
+
+Not checked: `uv run python -m tools.scanner_compare` (needs Semgrep in `scratch/scanners`); the nightly workflow; CodeQL (code scanning is not switched on); `make bench-audit`; anything of the lab.
+
+Open: `results/measured.json` writes `"of": "14 routes", "passed": 1` for the three layer tests, which reads as 1 of 14 (the label is made by `tools/measure.py`); the decisions of `suppressions.yaml` and the Grype findings wait for the owner; the author field of the commits.
