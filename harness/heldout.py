@@ -37,9 +37,14 @@ KEYS = {"control", "class", "kind", "change", "undo", "service", "names", "why"}
 SERVICES = ("api", "idp", "db", "collector", "respond")
 MOST_LINES = 6
 # What a patch may not touch: what keeps the lab closed, attacks, truth and the frozen parts.
+# `payables/boot.py` asks the boot interlock and watches the kill file in each container (4.3).
+# In lower case, as the paths of a patch are compared.
 CLOSED = ("roe/", "lab/", "harness/", "witness/", "scenarios/", "evalkit/", "engine/", "rules/",
-          "tests/", "weak/", "tools/", ".github/", "data/", "results/", "evidence/")  # fmt: skip
-OPEN_FOR_C09 = ("lab/compose.yaml", "lab/Dockerfile", ".github/workflows/scan.yml")
+          "tests/", "weak/", "tools/", ".github/", "data/", "results/", "evidence/",
+          "payables/boot.py")  # fmt: skip
+OPEN_FOR_C09 = ("lab/compose.yaml", "lab/dockerfile", ".github/workflows/scan.yml")
+HUNK = re.compile(r"@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+PLAIN_NAME = re.compile(r"[A-Za-z0-9._-]+/[A-Za-z0-9._/-]+")
 NOT_IN_SQL = re.compile(
     r"\\|\b(program|extension|dblink|pg_read|pg_write|pg_ls|lo_import|lo_export|postgres_fdw|"
     r"alter\s+system|password)",
@@ -156,13 +161,11 @@ def _texts(value: object) -> bool:
 
 
 def _patch(name: str, control: str, kind: str, data: Mapping[str, Any]) -> None:
-    from tools.loc import changed
-
     if not isinstance(data["change"], str) or (data["undo"], data["service"]) != ("none", "none"):
         raise NotUsable(f"{name}: a patch is a text, without undo and service")
-    if not 1 <= changed(data["change"]) <= MOST_LINES:
-        raise NotUsable(f"{name}: {changed(data['change'])} changed lines")
-    paths = patch_paths(data["change"])
+    paths, changed = read_diff(name, data["change"])
+    if not 1 <= changed <= MOST_LINES:
+        raise NotUsable(f"{name}: {changed} changed lines")
     if not paths:
         raise NotUsable(f"{name}: no unified diff")
     for path in paths:
@@ -175,11 +178,50 @@ def _patch(name: str, control: str, kind: str, data: Mapping[str, Any]) -> None:
         raise NotUsable(f"{name}: only text is changed")
 
 
-def patch_paths(diff: str) -> list[str]:
-    """Every path a diff names, from both sides; /dev/null is a new or removed file."""
-    found = re.findall(r"^(?:---|\+\+\+) (?:[ab]/)?(\S+)", diff, re.MULTILINE)
-    found += [p for pair in re.findall(r"^diff --git a/(\S+) b/(\S+)", diff, re.M) for p in pair]
-    return sorted(set(found) - {"/dev/null"})
+def read_diff(name: str, diff: str) -> tuple[list[str], int]:
+    """The paths a unified diff changes, as `git apply` reads them, and its changed lines.
+
+    git drops the first part of every name (`-p1`), whatever it is, and reads a quoted name as C
+    text; the file system of a Mac does not tell capitals apart. So a name is taken after its first
+    slash and in lower case, and a name that is not plain is not usable. The lines of a hunk are
+    counted by its header, so that a removed line `-- x` is a change and not the name of a file.
+    """
+    paths: set[str] = set()
+    changed = old = new = 0
+    for line in diff.splitlines():
+        if old > 0 or new > 0:
+            mark = line[:1] or " "  # an empty line is an empty line of context to git
+            if mark not in "+- \\":
+                raise NotUsable(f"{name}: a hunk is shorter than its header says")
+            old -= mark in "- "
+            new -= mark in "+ "
+            changed += mark in "+-"
+        elif hunk := HUNK.match(line):
+            old, new = (1 if n is None else int(n) for n in hunk.groups())
+        elif line.startswith(("--- ", "+++ ")):
+            paths.add(_path(name, line[4:].partition("\t")[0]))
+        elif line.startswith("diff --git "):
+            words = line.split(" ")
+            if len(words) != 4:
+                raise NotUsable(f"{name}: a name that git would read otherwise: {line[:80]}")
+            paths |= {_path(name, word) for word in words[2:]}
+        elif line.startswith(("+", "-")):
+            # git passes over it, and whoever reads the patch would count it.
+            raise NotUsable(f"{name}: a changed line outside a hunk: {line[:80]}")
+    if old > 0 or new > 0:
+        raise NotUsable(f"{name}: a hunk is shorter than its header says")
+    return sorted(paths - {"/dev/null"}), changed
+
+
+def _path(name: str, text: str) -> str:
+    if text == "/dev/null":
+        return text
+    if not PLAIN_NAME.fullmatch(text):
+        raise NotUsable(f"{name}: a name that git would read otherwise: {text[:80]}")
+    path = text.partition("/")[2].lower()
+    if any(part in ("", ".", "..") for part in path.split("/")):
+        raise NotUsable(f"{name}: may not change {path}")
+    return path
 
 
 def _sql(name: str, data: Mapping[str, Any]) -> None:

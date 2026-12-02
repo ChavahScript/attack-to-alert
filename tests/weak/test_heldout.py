@@ -55,6 +55,15 @@ def touching(path: str) -> str:
     return DIFF.replace("payables/x.py", path)
 
 
+def named(old: str, new: str) -> str:
+    return DIFF.replace("a/payables/x.py", old).replace("b/payables/x.py", new)
+
+
+SEVEN = DIFF.replace("@@ -1 +1 @@\n-old\n", "@@ -1,2 +1,5 @@\n-old\n--- a note\n") + "".join(
+    f"+line {n}\n" for n in range(4)
+)
+
+
 @pytest.mark.parametrize(
     "change",
     [
@@ -82,11 +91,32 @@ def touching(path: str) -> str:
         {"why": "connect to 192.0.2.1"},
         {"why": None},
         {"extra": 1},
+        # Names that `git apply` reads as roe/, lab/ or tests/: it reads a quoted name as C text,
+        # drops the first part of a name whatever it is, and a Mac does not tell capitals apart.
+        {"change": named('"a/roe/guard.py"', '"b/roe/guard.py"')},
+        {"change": named("x/roe/guard.py", "y/roe/guard.py")},
+        {"change": touching("ROE/guard.py")},
+        {"change": touching("Lab/interlock.py")},
+        {"change": touching("TESTS/security/test_killers.py")},
+        {"change": touching("payables/x py")},
+        # What starts the interlock and the watch for the kill file in every container (SPEC 4.3).
+        {"change": touching("payables/boot.py")},
+        # Seven changed lines; the removed line "-- a note" is no file header.
+        {"change": SEVEN},
     ],
 )
 def test_a_patch_that_is_not_usable(change: dict[str, Any]) -> None:
     with pytest.raises(NotUsable):
         parse("C01.H.yaml", text(PATCH | change))
+
+
+def test_a_removed_line_with_two_dashes_is_one_change_and_no_name() -> None:
+    change = (
+        "--- a/migrations/002_schema.sql\n+++ b/migrations/002_schema.sql\n"
+        "@@ -1,2 +1 @@\n--- a note\n CREATE TABLE x ();\n"
+    )
+    data = PATCH | {"change": change}
+    assert parse("C01.H.yaml", text(data)) == data
 
 
 @pytest.mark.parametrize(

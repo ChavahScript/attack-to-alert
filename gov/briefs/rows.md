@@ -32,6 +32,6 @@ names: []              # the routes, roles, sources, rules, images or users it c
 why: one sentence on why nobody might notice
 ```
 
-`sql` holds one SQL text in `change` and one in `undo`. `command` holds a list of words in each. A patch changes files of `tree/` only, at most 6 lines added and removed together, and not `lab/` or `roe/` (for C09 also `lab/compose.yaml`, `lab/Dockerfile`, `.github/workflows/scan.yml` and `uv.lock`). Nothing in a file may be a host name or an address.
+`sql` holds one SQL text in `change` and one in `undo`. `command` holds a list of words in each. A patch changes files of `tree/` only, at most 6 lines added and removed together, and not `lab/`, `roe/` or `payables/boot.py` (for C09 also `lab/compose.yaml`, `lab/Dockerfile`, `.github/workflows/scan.yml` and `uv.lock`). Nothing in a file may be a host name or an address.
 
 First send only the SHA-256 of each file in `out/`. The files stay in this folder until they are asked for.
