@@ -39,7 +39,17 @@ def test_t7_05_the_results_are_what_the_files_give() -> None:
 
 def test_t7_05_no_number_without_a_command() -> None:
     for row in readme.rows(ROOT):
-        assert re.search(r"`(make|python -m) ", row[3]), row[0]
+        assert re.search(r"`(make|uv run python -m) ", row[3]), row[0]
+
+
+def test_t7_05_every_command_runs_as_written() -> None:
+    """A target of the Makefile or a command through uv: a bare `python` may be the system's."""
+    targets = re.findall(r"^([a-z-]+):", (ROOT / "Makefile").read_text(encoding="utf-8"), re.M)
+    for row in readme.rows(ROOT):
+        for command in re.findall(r"`([^`]+)`", row[3]):
+            words = command.split()
+            made = words[0] == "make" and words[1] in targets
+            assert made or words[:2] == ["uv", "run"], command
 
 
 def test_t7_05_nothing_is_filled_without_a_results_file(tmp_path: Path) -> None:

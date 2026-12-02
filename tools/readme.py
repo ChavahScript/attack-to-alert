@@ -157,7 +157,7 @@ def rows(root: Path) -> list[tuple[str, str, str, str]]:
         ("Own patch rows whose checks turn red, in process",
          counted(root, "own patch rows that turn red"), "", "`make measure`"),
         ("What the six own Semgrep rules find of W01 to W15", scanners(root), OPEN,
-         "`python -m tools.scanner_compare`"),
+         "`uv run python -m tools.scanner_compare`"),
         ("Whole runs in one process, no lab", rehearsal(root), "", "`make rehearse`"),
         ("Rows where the attack worked", f"{OPEN} of 16", f"{OPEN} of 8", quick),
         ("Rows with a correct alert", f"{OPEN} of 16", f"{OPEN} of 8", quick),

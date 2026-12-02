@@ -113,7 +113,7 @@ Filled only by commands; [docs/EVALUATION.md](docs/EVALUATION.md) says how, and 
 | Missed, false, when 15 percent of events come 60 to 300 s late | of 3,524 matches: engine 0, 0; before backfill 204, 0; time bins 301, 0; RSigma 0.28.0 119, 95 |  | `make engine-diff` |
 | Planted mutants of the engine, of the status function, killed | 13 of 13, 13 of 13 |  | `make measure` (T4.20, T6.03) |
 | Own patch rows whose checks turn red, in process | 15 of 15 |  | `make measure` |
-| What the six own Semgrep rules find of W01 to W15 | 5 of 15 for the right reason, 0 on clean `main` | [X] | `python -m tools.scanner_compare` |
+| What the six own Semgrep rules find of W01 to W15 | 5 of 15 for the right reason, 0 on clean `main` | [X] | `uv run python -m tools.scanner_compare` |
 | Whole runs in one process, no lab | 16 of 17 rows as `weak/meta.yaml` expects |  | `make rehearse` |
 | Rows where the attack worked | [X] of 16 | [X] of 8 | `make rows QUICK=1`, `make table QUICK=1` |
 | Rows with a correct alert | [X] of 16 | [X] of 8 | `make rows QUICK=1`, `make table QUICK=1` |
