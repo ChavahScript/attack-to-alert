@@ -124,7 +124,7 @@ Filled only by commands; [docs/EVALUATION.md](docs/EVALUATION.md) says how, and 
 | Policy statements enforced by a passing check | [X] |  | `make trace` |
 | Audit write, added milliseconds p50, p95 | [X] |  | `make bench-audit` |
 
-Counted at commit 78eca384f29e; the commits of the other files of `results/` are in LOG.md. Seeds per row: [X]. Lab: not started.
+Counted at commit f29ff82fc7ae; the commits of the other files of `results/` are in LOG.md. Seeds per row: [X]. Lab: not started.
 
 <!-- end of results -->
 

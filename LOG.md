@@ -62,10 +62,10 @@ Ran on this Mac, shared with other work (load average 15 to 50, so no time is a 
 
 | Command | Last line |
 |---|---|
-| `make test` | 2671 passed, 9 skipped (the scanners and pySigma are not in the default environment) |
+| `make test` | 2677 passed, 9 skipped (the scanners and pySigma are not in the default environment) |
 | `uv run pytest -q -m "db and not slow"` with `make dev-up` | 503 passed |
 | `uv run pytest -q -m "slow and db" --hypothesis-profile=ci` (T1.25 with 2,000 cases, whole runs in one process) | 22 passed, 1 skipped (it needs the tree of a row) |
-| `make lint`, `make types` | All checks passed; no issues found in 140 source files |
+| `make lint`, `make types` | All checks passed; no issues found in 141 source files |
 | `make threats` | 32 rows; S 6, T 12, R 4, I 8, D 4, E 10; 0 problems |
 | `make kill-matrix` at d895d0d | 18 of 18 patches killed by their named tests; 43 test functions on each of 19 trees; no database, copy or listener left |
 | `make mutants` at 2acd692 | 324 mutants; 319 killed, 5 survived (all explained) |
@@ -73,15 +73,15 @@ Ran on this Mac, shared with other work (load average 15 to 50, so no time is a 
 | `uv run pytest -q tests/engine/test_properties.py --hypothesis-profile=nightly --hypothesis-show-statistics` at 1940a0f | 16 passed; 13 properties with 5,000 passing cases each, 0 failing |
 | `make engine-diff` | `results/engine-diff.json` made again byte for byte |
 | `uv run --group engine-diff pytest -q tests/engine/test_others.py` | 25 passed |
-| `make measure` at 78eca38 | 110,592 cases, 0 mismatches, 480 allowed; engine mutants 13 of 13, status mutants 13 of 13; 2,677 unit and 526 database tests collected |
-| `make rehearse` at a8368e8 | 17 of 17 rows ran in one process, 16 as weak/meta.yaml expects |
+| `make measure` at f29ff82 | 110,592 cases, 0 mismatches, 480 allowed; engine mutants 13 of 13, status mutants 13 of 13; 2,686 unit and 526 database tests collected; 136 of 143 test ids of TESTING carried by a test |
+| `make rehearse` at f29ff82 | 17 of 17 rows ran in one process, 16 as weak/meta.yaml expects |
 | `python -m tools.scanner_compare` at 2acd692 | own rules: 5 for the right reason, 10 missed of 15; 0 findings on the clean tree |
 | `python -m assurance.scan self-test` and `run` for semgrep-own, secrets, workflows, deps-pip-audit | planted finding found and empty target refused, four times; 45 files 0 findings, 95 commits 6 findings (three decided), 3 workflow files 0, 61 packages 0 |
 | `python -m assurance.triage` on these | 3 documents, 6 of 6 findings read, 0 problems |
 | `uv run pytest -q -m lab tests/interlock/test_lab_up.py` (T0.11, with `docker` replaced by a program of the test) | 22 passed |
 | `bash lab/weak.sh C01.F1`, `make row ROW=C03.F2 QUICK=1`, `bash lab/lab_up.sh`, each without scope or terminal | exit codes 75, 78, 75 (LU5) |
 | the lab probes of C01, C02, C05, C07 in the container of the fixed development build | facts as expected, no row of another tenant |
-| `python -m tools.fresh_clone` (T7.04) | CLONE |
+| `python -m tools.fresh_clone` (T7.04), from an empty folder at 00119f3 | 11 of 11 commands exit 0: setup; test 2642 passed, 39 skipped (no catalogs yet); lint, types, threats; verify-sources 12 sources, 0 problems; rules-check 309 passed; dev-up; row-security; test-db 524 passed, 2 skipped; kill-matrix 18 of 18; rehearse 17 rows, 16 as expected; dev-down |
 
 Found and fixed at the integration:
 
@@ -99,6 +99,8 @@ FAULT  2026-12-01  found by: whole runs in one process  smallest input: the prob
 FAULT  2026-12-01  found by: reading  smallest input: C06.F2  cause: the database makes its schema from files of the host and not of the weak image, so W10 was never there  fixed in: d1c9b20 (SPEC 4.1, 4.6)
 FAULT  2026-12-01  found by: reading  smallest input: `make stop` in the middle of `make rows`  cause: the next run began  fixed in: 545f4bf  test added: test_rows_stop_at_the_kill_file
 FAULT  2026-12-01  found by: reading  smallest input: C09.F4  cause: nothing ran rows without a lab, and the age of a finding cannot be read in an export without history  fixed in: 554eea6  test added: test_the_rows_without_an_attack_run_their_checks_only
+FAULT  2026-12-01  found by: `make rehearse`, one run of C04.F1 in eight ended with a wrong exit code  smallest input: a run that cannot be contained, twice at once  cause: the probe of the rehearsal was still waiting when the program ended  fixed in: "End every process of a rehearsal"; not seen again in 12 runs
+FAULT  2026-12-01  found by: reading  smallest input: a drift row on a Mac that has slept  cause: the time of a drift is read on the machine and the time of an alert in Docker's virtual machine  fixed in: "Refuse a run when the containers have another clock" (SPEC 11.1)  test added: test_a_run_needs_one_clock
 FAULT  2026-12-01  found by: `make verify-sources` after the tests  smallest input: a file below `scenarios/__pycache__/`  cause: every file of a folder was read as text  fixed in: with this entry  test added: test_t0_13_files_that_python_writes_by_itself_are_no_fault
 
 Specification changed, with the reason beside it in the commit: SPEC 4.1 and 4.6 (a row that changes the schema, checks made again after a weak start), 11.1 (people stop before the checks; rows without a lab), 17 (commands that exist); SCENARIOS S03; GOVERNANCE 7 and CONTROLS 4 (what a held-out session gets is now a positive list, shorter than before); TESTING T0.14 (the deny rules are a file that the owner puts in place).

@@ -1,5 +1,5 @@
 {
- "commit": "78eca384f29ef58cfb27b2c6b72ca70223c5db6c",
+ "commit": "f29ff82fc7ae0f21969ba3d3e8ecd67a7e50bc8f",
  "date": "2026-12-01",
  "command": "make measure",
  "authorization": {
@@ -9,12 +9,12 @@
   "needs_human": 32
  },
  "collected tests": {
-  "unit": 2677,
+  "unit": 2686,
   "db": 526
  },
  "test ids of TESTING": {
   "listed": 143,
-  "with a test": 136
+  "with a test": 137
  },
  "guard rows": {
   "of": "GX01 to GX60",

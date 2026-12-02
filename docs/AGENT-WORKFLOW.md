@@ -97,7 +97,7 @@ The last line is the one to think about: none of it was found by a test, because
 | held-out rows noticed; own rows noticed | `make table` | [X] of 9; [X] of 18 |
 | outside attacks caught at the fixed budget | `make eval SET=outside` | [X] of 6 |
 | held-out set whose session record was clean | hashes in LOG.md | [X] of 3 |
-| commands of the README from a fresh clone | `python -m tools.fresh_clone` (T7.04) | FRESH |
+| commands of the README from a fresh clone | `python -m tools.fresh_clone` (T7.04) | 11 of 11 commands exit 0 (LOG Dec 1) |
 
 ### 5.4 Where the method was not kept
 
