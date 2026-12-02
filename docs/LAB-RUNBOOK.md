@@ -69,7 +69,7 @@ make test-db
 make rehearse             # the 17 rows in one process: nothing listens, no lab
 ```
 
-Leave the development profile running: **the checks of a row need its database beside the lab.** `make rehearse` prints for each row what came out beside what `weak/meta.yaml` expects. One row differs on purpose: in C01.F2 the containment comes before the second step, so R06 has nothing to see.
+Leave the development profile running: **the checks of a row need its database beside the lab.** `make rehearse` prints for each row what came out beside what `weak/meta.yaml` expects. One row differs: in C01.F2 the containment comes before the attacker's second step, so R06 has nothing to see.
 
 The images and packages are now on the machine, and nothing of the lab needs a network.
 

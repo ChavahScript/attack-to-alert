@@ -72,8 +72,8 @@ Each line is in [LOG](../LOG.md) under Dec 1 with its smallest input, its cause 
 | tests of another session, kept as expected failures until the integration | a signing key was dropped at a rotation while its last token was still valid; a development service built without a build name passed the lint; a key fetch had three seconds for each read and not for the whole answer |
 | running the database tests as the README says, instead of as the builders had | the checks of patched copies found no database |
 | `make types` over every module in a fresh environment | it failed without an optional group, and half of the modules were not looked at |
-| whole runs in one process (`make rehearse`) | the probe of the harness was itself an alert (R08), in 7 of 17 rows; the look-alike of S03 needed more requests than a run may have |
-| reading lab scripts and harness against the specification, line by line | the schema patch of C06.F2 never reached the lab's database; after the first row no weak image could be built, because the results had made the tree dirty; the checks of a row looked for the lab's files in a copy that had none, so every twin with C05 or C07 would have been VOID; people kept asking the guard while a check paused the API, which the rules treat as a reason to stop; people who had died were not noticed; `make stop` did not stop `make rows`; rows of C09 had no way to run |
+| whole runs in one process (`make rehearse`) | the probe of the harness was itself an alert (R08), in 7 of 17 rows; the look-alike of S03 needed more requests than a run may have; once in eight runs a probe outlived its run (a fault of the rehearsal itself) |
+| reading lab scripts and harness against the specification, line by line | the schema patch of C06.F2 never reached the lab's database; after the first row no weak image could be built, because the results had made the tree dirty; the checks of a row looked for the lab's files in a copy that had none, so every twin with C05 or C07 would have been VOID; people kept asking the guard while a check paused the API, which the rules treat as a reason to stop; people who had died were not noticed; `make stop` did not stop `make rows`; rows of C09 had no way to run; the time of a drift is read on the Mac and that of an alert in Docker's virtual machine, whose clock may lag |
 
 The last line is the one to think about: none of it was found by a test, because a test of it needs the lab. What the first lab run will find is open.
 
@@ -81,7 +81,7 @@ The last line is the one to think about: none of it was found by a test, because
 
 | Claim | Command | Value |
 |---|---|---|
-| test ids of TESTING that a test function carries | `make measure` | 136 of 143. The others: T3.17 (the kill matrix's unpatched row), T4.25 (optional), T7.01 to T7.03 (drill), T7.04 (`python -m tools.fresh_clone`), T7.07 (a separate session) |
+| test ids of TESTING that a test function carries | `make measure` | 136 of 143. The others: T3.17 (the unpatched row of the kill matrix, which checks it), T4.25 (optional), T7.01 to T7.03 (the drill), T7.07 (a separate session) |
 | authorization against the second table | `make measure` (T2.02) | 0 mismatches of 110,592, 480 allowed |
 | engine against the oracle, random streams in four ways of delivery | `make engine-oracle` | 0 differences in 60,000 streams with 128,256 firing points |
 | the same as properties, absence and caps included | `uv run pytest tests/engine/test_properties.py --hypothesis-profile=nightly` | 13 properties, 5,000 cases each, 0 failing |
