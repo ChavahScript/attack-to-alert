@@ -184,3 +184,11 @@ Open: both commits carry a `Co-Authored-By` trailer, which the commit rule of th
 ### 2026-12-02  Commit messages edited
 Changed: commit messages were edited on 2026-12-02 (message text only: every tree, date and author is unchanged), so every commit id changed. Commit ids cited before that date, in this log, docs/ and results files, map to their new ids in [docs/commit-map.csv](docs/commit-map.csv) (old,new; full ids). CLAUDE.md now says commit messages carry no co-author line. This closes the open trailer item of the Kubernetes review above.
 Ran: `git filter-repo --message-callback` (message text only) -> HEAD tree identical before and after.
+
+### 2026-12-22  repository made public (M3, the two boxes before publication)
+Changed: docs/PLAN.md, the two boxes of M3 that had to be done before publication are ticked, each with what was checked. The visibility of the repository changed to public; private vulnerability reporting is on.
+Ran (command -> last line of output): `uv run pytest tests/ci/test_tracked.py -q` -> `15 passed in 0.69s`; the `secrets` job of `scan`, run of 2026-12-20, over the whole history -> passed; `gh api graphql` with `packages(first:1){ totalCount }` for the account and the esque-tech organization -> 0 and 0; `gh repo edit ChavahScript/attack-to-alert --visibility public --accept-visibility-change-consequences` -> done; `gh api -X PUT repos/ChavahScript/attack-to-alert/private-vulnerability-reporting` -> `HTTP/2.0 204 No Content`.
+Numbers (value, command): 15 tests (T5.07, every tracked file); 0 container packages (GraphQL `packages.totalCount`, account and organization); 0 workflows that log in to or push to a registry (`grep -l` over `.github/workflows/*.yml`).
+Found and fixed: nothing.
+Not checked: registries other than GitHub's; the lab (RULES-OF-ENGAGEMENT section 1 is not signed, no lab was started, the table is still `[X]`).
+Open questions: none.
